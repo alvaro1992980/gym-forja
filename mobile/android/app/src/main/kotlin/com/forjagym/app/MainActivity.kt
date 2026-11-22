@@ -1,4 +1,4 @@
-package com.example.gym_app
+package com.forjagym.app
 
 import io.flutter.embedding.android.FlutterActivity
 

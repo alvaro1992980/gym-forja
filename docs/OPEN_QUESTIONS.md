@@ -13,6 +13,7 @@ and the date; Claude Code will apply it and move the item to DECISIONS.md.
 6. **Branding:** gym name, logo and brand colors for the app and the kiosk screen.
 7. **App IDs (cannot change after publishing):** final Android `applicationId` and iOS bundle id, e.g. `com.<gymname>.app`.
    *The project is currently `com.example.gym_app` (from `flutter create`), and the stores reject `com.example`. This must be decided before D10 (Android release build).*
+   **Answered 2026-11-22:** `com.forjagym.app` on Android and iOS (see DECISIONS).
 8. **Kiosk device:** which device will be the kiosk (Android tablet model)?
 9. **Trainers:** are trainers employees with their own phones (needed for the trainer app)?
 10. **Store accounts:** who owns the Apple Developer and Google Play accounts? They should belong to the business, not to a person.

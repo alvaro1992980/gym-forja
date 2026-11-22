@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.gym_app"
+    namespace = "com.forjagym.app"
     // permission_handler 13 needs API 37 to compile (targetSdk stays Flutter's default).
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.gym_app"
+        applicationId = "com.forjagym.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

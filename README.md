@@ -143,7 +143,7 @@ DATABASE_URL=<DATABASE_URL_TEST> npx prisma migrate deploy
 DATABASE_URL=<DATABASE_URL_TEST> SEED_ADMIN_PASSWORD=QaSeed1234 npx prisma db seed
 DATABASE_URL=<DATABASE_URL_TEST> npm run start:dev
 
-# mobile/: clear the app's data first (adb shell pm clear com.example.gym_app)
+# mobile/: clear the app's data first (adb shell pm clear com.forjagym.app)
 flutter test integration_test -d emulator-5554 --dart-define-from-file=config/dev.json \
   --dart-define=QA_ADMIN_PHONE=70000000 --dart-define=QA_ADMIN_PASSWORD=QaSeed1234
 ```

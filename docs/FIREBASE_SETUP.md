@@ -10,11 +10,10 @@ three files below exist, and nothing breaks without them:
 files they produce must never be committed. `.gitignore` already excludes
 `google-services.json`, `GoogleService-Info.plist` and `.env`.
 
-## Before you start: the app ID
+## The app ID
 
-Firebase registers the app by its **package name / bundle ID**. Today it is the placeholder
-`com.example.gym_app` (OPEN_QUESTIONS #7). Decide the final ID first. If you register the
-placeholder and change it later, you must register the app again and download new files.
+Firebase registers the app by its **package name / bundle ID**: `com.forjagym.app` on both
+Android and iOS (decided 2026-11-22, see DECISIONS). It cannot change after publishing.
 
 ## 1. Create the project
 
@@ -26,8 +25,7 @@ placeholder and change it later, you must register the app again and download ne
 ## 2. Android app
 
 1. **Project settings → General → Your apps → Add app → Android**.
-2. Enter the package name `com.example.gym_app`, or the final ID if you changed it in
-   `mobile/android/app/build.gradle.kts` (`applicationId` and `namespace`).
+2. Enter the package name `com.forjagym.app`.
 3. Leave the SHA-1 empty; push does not need it.
 4. Download **`google-services.json`** and copy it to `mobile/android/app/google-services.json`.
 5. Rebuild the app (`flutter run ...`). The Gradle build applies the Google Services plugin
@@ -40,7 +38,7 @@ placeholder and change it later, you must register the app again and download ne
    and your Team ID.
 2. In Firebase, open **Project settings → Cloud Messaging → Apple app configuration** and
    upload the `.p8` key with the Key ID and Team ID.
-3. **Add app → iOS** with the bundle ID. Download **`GoogleService-Info.plist`** and add it
+3. **Add app → iOS** with the bundle ID `com.forjagym.app`. Download **`GoogleService-Info.plist`** and add it
    to `mobile/ios/Runner/` through Xcode, so it is part of the Runner target.
 4. In Xcode, under **Runner → Signing & Capabilities**, add **Push Notifications** and
    **Background Modes → Remote notifications**. These steps are part of D14.

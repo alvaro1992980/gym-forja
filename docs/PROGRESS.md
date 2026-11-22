@@ -35,7 +35,7 @@ Status: ⬜ not started · 🟡 in progress · ✅ done (all acceptance criteria
 - [x] Verification: `docker compose ps` healthy; `flutter analyze` → no issues (also `flutter test`, `dart format` pass)
 
 Done: created the monorepo, docs and tooling. The plan file was renamed to `docs/PLAN.md` as it
-instructs. The Android `applicationId` is still `com.example.gym_app` (OPEN_QUESTIONS #7).
+instructs. The Android `applicationId` was `com.example.gym_app` until 2026-11-22, now `com.forjagym.app` (OPEN_QUESTIONS #7).
 
 ## D1 — Backend foundation
 
