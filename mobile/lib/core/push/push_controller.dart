@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../features/admin/checkins/presentation/live_checkins_providers.dart';
 import '../../features/admin/members/presentation/members_providers.dart';
+import '../../features/member/home/presentation/member_home_providers.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/notifications/presentation/inbox_providers.dart';
 import '../auth/session_controller.dart';
@@ -29,16 +32,28 @@ part 'push_controller.g.dart';
 class PushController extends _$PushController {
   static const askedKey = 'push.permissionAsked';
 
+  /// Two opens of the same notification closer than this are one tap
+  /// (some Android builds deliver the open event twice).
+  static const duplicateOpenWindow = Duration(seconds: 3);
+
   Map<String, String>? _pending;
   final _subs = <StreamSubscription<Object?>>[];
   bool _initialized = false;
   String? _registeredFor;
+  AppLifecycleListener? _lifecycle;
+  String? _lastOpenedKey;
+  DateTime? _lastOpenedAt;
 
   PushService get _push => ref.read(pushServiceProvider);
 
   @override
   bool build() {
+    // Pushes that arrived while the app was in the background (or that the
+    // OS delivered late) change the badge and the visible data: reload them
+    // when the app comes back (QA 2026-12-01 #8, #12).
+    _lifecycle = AppLifecycleListener(onResume: _refreshAfterPush);
     ref.onDispose(() {
+      _lifecycle?.dispose();
       for (final s in _subs) {
         unawaited(s.cancel());
       }
@@ -95,7 +110,9 @@ class PushController extends _$PushController {
   }
 
   Future<void> _setUp() async {
-    if (!_push.available) return;
+    // Kiosk accounts never receive notifications (section 7), so don't ask
+    // for the permission or register the device (QA 2026-12-01 #2).
+    if (!_push.available || _role?.role == Role.kiosk) return;
     var permission = await _push.permission();
     if (permission == PushPermission.notDetermined) {
       final prefs = ref.read(preferencesProvider);
@@ -124,26 +141,55 @@ class PushController extends _$PushController {
 
   void _onForeground(PushMessage message) {
     unawaited(_push.showBanner(message));
-    ref.invalidate(unreadCountProvider);
-    ref.invalidate(inboxProvider);
+    _refreshAfterPush();
+  }
+
+  /// Reloads what a push may have changed: the badge, the inbox and the
+  /// role's home data. Providers nobody watches reload when next shown.
+  void _refreshAfterPush() {
+    final role = _role?.role;
+    if (role == null) return;
+    ref
+      ..invalidate(unreadCountProvider)
+      ..invalidate(inboxProvider);
+    switch (role) {
+      case Role.member:
+        ref.invalidate(memberHomeProvider);
+      case Role.admin:
+        ref.invalidate(recentCheckinsProvider);
+      case Role.trainer || Role.kiosk:
+    }
   }
 
   /// Opens the screen for a notification's [data] (also used by the
   /// inbox). Before login it waits until the user is signed in.
-  void open(Map<String, dynamic> data) {
+  ///
+  /// [fromInbox]: the inbox already marked it read, and Back should return
+  /// to the inbox, so the target is pushed on top of it.
+  void open(Map<String, dynamic> data, {bool fromInbox = false}) {
     final role = _role;
     if (role == null) {
       _pending = data.map((k, v) => MapEntry(k, '$v'));
       return;
     }
+    if (_isDuplicateOpen(data)) return;
     final id = data['notificationId'];
-    if (id is String) unawaited(_markRead(id));
+    if (id is String && !fromInbox) unawaited(_markRead(id));
+    // The screen opens with the data the push is about (QA 2026-12-01 #9).
+    _refreshAfterPush();
     final target = targetFor(role.role, data);
+    if (target.location.startsWith('/admin/members/')) {
+      ref.invalidate(memberDetailProvider(target.location.split('/').last));
+    }
     if (target.membersFilter case final filter?) {
       ref.read(memberFiltersControllerProvider.notifier).show(filter);
     }
     final router = ref.read(routerProvider);
     final home = Routes.homeFor(role.role);
+    if (fromInbox && target.location.startsWith('/admin/members/')) {
+      unawaited(router.push(target.location));
+      return;
+    }
     router.go(home);
     if (target.location != home) {
       if (target.location.startsWith('/admin/members/')) {
@@ -152,6 +198,19 @@ class PushController extends _$PushController {
         router.go(target.location);
       }
     }
+  }
+
+  bool _isDuplicateOpen(Map<String, dynamic> data) {
+    final key = '${data['notificationId'] ?? data}';
+    final now = DateTime.now();
+    final last = _lastOpenedAt;
+    final duplicate =
+        key == _lastOpenedKey &&
+        last != null &&
+        now.difference(last) < duplicateOpenWindow;
+    _lastOpenedKey = key;
+    _lastOpenedAt = now;
+    return duplicate;
   }
 
   Future<void> _markRead(String id) async {

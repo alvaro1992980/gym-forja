@@ -17,3 +17,5 @@ and the date; Claude Code will apply it and move the item to DECISIONS.md.
 8. **Kiosk device:** which device will be the kiosk (Android tablet model)?
 9. **Trainers:** are trainers employees with their own phones (needed for the trainer app)?
 10. **Store accounts:** who owns the Apple Developer and Google Play accounts? They should belong to the business, not to a person.
+11. **Voided payments:** when an admin voids a payment, should the member get a notification ("Se anuló un pago; tu membresía vence el …")? Today they get none, so their inbox still shows the "Pago registrado" of the voided payment (QA 2026-12-01 #11).
+    *Default: no notification (voids are rare admin corrections).*

@@ -96,6 +96,8 @@ export class UsersService {
 
       const updated = await tx.user.update({ where: { id: userId }, data: { isActive: false } });
       await this.tokens.revokeAllForUser(userId, tx);
+      // Its phones no longer belong to a signed-in user (QA 2026-12-01 #6).
+      await tx.device.deleteMany({ where: { userId } });
       return updated;
     });
   }

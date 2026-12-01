@@ -266,6 +266,12 @@ abstract class AppLocalizations {
   /// **'Ingresa un número de teléfono válido.'**
   String get validationPhoneInvalid;
 
+  /// No description provided for @validationPhoneBolivia.
+  ///
+  /// In es, this message translates to:
+  /// **'Los números de Bolivia tienen 8 dígitos (empiezan con 2 a 7).'**
+  String get validationPhoneBolivia;
+
   /// No description provided for @validationPasswordTooShort.
   ///
   /// In es, this message translates to:

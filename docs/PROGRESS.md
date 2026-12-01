@@ -10,7 +10,7 @@
 | D5 Admin member UI | ✅ | 2026-11-19 | Admin bottom nav; members list (search, filters, paging), new-member stepper with one-time temporary password (copy/share), member detail, renew, tier change, void, edit, reset password, deactivate; Precios, Personal (staff creation), Configuración. Full flow verified on the emulator against the real backend. |
 | D6 Check-in backend | ✅ | 2026-11-19 | Rotating kiosk QR tokens, `POST /checkins` with [R-17]–[R-23] and attempt logging, admin lists (check-ins, inside now, attempts), `/me/checkins`, Socket.IO `/realtime` with JWT handshake and `admins` room. |
 | D7 Check-in mobile | ✅ | 2026-11-19 | Kiosk QR screen (rotation, offline, wakelock/immersive/portrait, hidden admin exit), member home (membership card, scan button, monthly attendance calendar), scanner with permission flow, every result variant, admin live check-ins (Adentro ahora / Hoy) and a live "last check-ins" dashboard list over Socket.IO. Verified end to end on the emulator against the real backend. |
-| D8 Notifications & scheduler | 🟡 | 2026-11-19 | `notifications` module (templates, inbox, devices, FCM sender with invalid-token cleanup, `PUSH_ENABLED`), hooks on check-in/renewal/tier change, `scheduler` (daily 08:00 expiry job with idempotency, nightly 23:59 no-op, admin run endpoint), mobile push (permission, token, banners, tap routing) and inbox with unread badge, `docs/FIREBASE_SETUP.md`. Code complete; the two real-device push criteria wait for the owner's Firebase project. |
+| D8 Notifications & scheduler | ✅ | 2026-12-01 | `notifications` module (templates, inbox, devices, FCM sender with invalid-token cleanup, `PUSH_ENABLED`), hooks on check-in/renewal/tier change, `scheduler` (daily 08:00 expiry job with idempotency, nightly 23:59 no-op, admin run endpoint), mobile push (permission, token, banners, tap routing) and inbox with unread badge, `docs/FIREBASE_SETUP.md`. Real-device push and tap routing verified on Galaxy A51 + A37 with the owner's Firebase project (QA report 2026-12-01). |
 | D9 Dashboard & reports | ⬜ | | |
 | D10 v1 hardening & Android release | ⬜ | | |
 | D11 Plans (PLUS) backend + builder | ⬜ | | |
@@ -170,12 +170,15 @@ camera is replaced by the QR the kiosk screen shows). The two-phone run is in th
 - [x] `scheduler`: daily 08:00 gym time [R-24]–[R-26] with `NotificationLog`; nightly 23:59 for [R-30] (no-op until D12); `POST /admin/jobs/:name/run` (ADMIN, non-production)
 - [x] Mobile: explanation → permission request (once), token registration on login and refresh, token removed on logout, foreground banner + badge refresh, tap routing (background, terminated, banner, inbox), inbox screen with unread badge on member, admin and trainer homes
 - [x] Acceptance: running the daily job twice the same day sends each reminder once (e2e with an injected clock: [R-25]; also [R-24] selection and [R-26] after a renewal)
-- [ ] Acceptance: check-in triggers pushes to the admin and the member phone (real devices). Covered end to end with a recording push sender (e2e: both stored and sent to their devices), and on the emulator the inbox shows both; real pushes need the owner's Firebase project (FIREBASE_SETUP.md)
-- [ ] Acceptance: tapping a notification opens the right screen from background and terminated states. Routing for both states is covered by widget tests with a fake push service; a real tap needs Firebase
+- [x] Acceptance: check-in triggers pushes to the admin and the member phone (real devices, 2026-12-01): "¡Bienvenido, Alvaro!" on the Galaxy A51 and "Ingreso" on the Galaxy A37 for the same real camera scan; more "Ingreso" / "Ingreso rechazado" pushes on the A37 during QA
+- [x] Acceptance: tapping a notification opens the right screen from background and terminated states (real devices, 2026-12-01): A37 admin → member detail from background (QA Vencido) and from a killed app (QA Inactivo); A51 member → home from background and from a killed app
 - [x] Verification: backend lint, test (194), test:e2e (147), build; mobile analyze, test (122), format; emulator integration tests for D7 and D8 passed
 
-Status: code complete and verified without Firebase. The deliverable becomes ✅ once the owner
-adds the Firebase files and the two real-device checks pass (manual QA below).
+Status: ✅ all acceptance criteria met on real devices (2026-12-01). Follow-ups found in device QA,
+none of them an acceptance criterion, are listed in `docs/QA_REPORT_2026-12-01.md`: stale bell
+count and stale screen data after a tap (#8, #9), and pushes to an open app on the A37 that were
+delayed until it went to the background (2 of 3 tries, #12). All fixed or documented the same
+day (report, "Fixes applied"); open: on-device recheck of #8/#13 and OPEN_QUESTIONS #11.
 
 ## Manual QA checklists
 
@@ -207,8 +210,8 @@ adds the Firebase files and the two real-device checks pass (manual QA below).
 - [x] Force-stop + reopen after > 1 min with `JWT_ACCESS_TTL=1m` → admin home without logging in again
 - [x] Logout → `POST /auth/logout` 204 → login screen
 - [x] Dev DB restored afterwards (admin back to the seed password with `mustChangePassword = true`)
-- [ ] Real Android phone on the LAN (`--dart-define=API_BASE_URL=http://<PC IP>:3000`); only the emulator was used
-- [ ] Spanish UI check on a device set to Spanish (the emulator was in English; widget tests cover the strings)
+- [x] Real Android phone on the LAN (`--dart-define=API_BASE_URL=http://<PC IP>:3000`): Galaxy A51, Galaxy A37 and Galaxy Tab S6 Lite over Wi-Fi, debug build (2026-12-01)
+- [x] Spanish UI check on a device set to Spanish (Galaxy A51 and Tab S6 Lite, 2026-12-01)
 
 ### D5
 Run as `integration_test/admin_members_flow_test.dart` on the Pixel 9 emulator against the real
@@ -234,9 +237,9 @@ Run as `integration_test/checkin_flow_test.dart` on the Pixel 9 emulator against
 member scans the kiosk's QR → success (socket event after 33 ms) → duplicate → expired member
 (red, denial event) → QR older than 45 s rejected → admin Ingresos shows both, and a new
 check-in appears live in 318 ms.
-- [ ] Two physical devices: tablet/phone as kiosk, a real phone camera scanning it, a third (or the kiosk after exit) as admin
-- [ ] Screenshot of the QR scanned after 45 s with a real camera is rejected
-- [ ] Torch and the camera permission dialogs on a real phone
+- [x] Physical devices (2026-12-01): Galaxy Tab S6 Lite as kiosk, Galaxy A51 camera scanning it (success 17:49, duplicate 17:50), Galaxy A37 as admin. Kiosk rotation every 30 s, offline and backend-down states, and recovery checked on the tablet; see `docs/QA_REPORT_2026-12-01.md`
+- [ ] Screenshot of the QR scanned after 45 s with a real camera is rejected (the API rejects a 48 s token: `QR_TOKEN_EXPIRED`; the camera path is still to do)
+- [ ] Torch and the camera permission dialogs on a real phone (the permission was granted on the A51; torch not checked)
 
 ### D8
 Run as `integration_test/notifications_flow_test.dart` on the emulator against the real backend
@@ -244,7 +247,7 @@ Run as `integration_test/notifications_flow_test.dart` on the emulator against t
 a check-in and a renewal put 2 unread notifications on the member's bell, the inbox lists them
 newest first, tapping one opens the home and marks it read, "mark all as read" clears the
 badge, and the admin's "Ingreso" opens the member detail.
-- [ ] Owner: Firebase project + files (docs/FIREBASE_SETUP.md)
-- [ ] Two Android phones: check-in → push on the admin and member phones
-- [ ] Tap from background and from a closed app opens the member detail / home
-- [ ] Daily job via `POST /admin/jobs/daily-expiry/run` with a member 7 days from expiry → one push; second run → none
+- [x] Owner: Firebase project + files (docs/FIREBASE_SETUP.md). Backend log `Push enabled (FCM)`; FCM rejected a fake token and it was deleted, so the credentials work
+- [x] Two Android phones: check-in → push on the admin and member phones (A51 member, A37 admin, 2026-12-01)
+- [x] Tap from background and from a closed app opens the member detail / home (A37 and A51, 2026-12-01). Found: stale bell count and stale home data after a tap (QA report #8, #9)
+- [x] Daily job via `POST /admin/jobs/daily-expiry/run`: first run EXPIRING_7 + EXPIRED_MEMBER + one admin summary; second run nothing; renewal and void did not resend (2026-12-01)

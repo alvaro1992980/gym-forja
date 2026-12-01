@@ -112,6 +112,9 @@ VS Code has the same three as launch configurations (`.vscode/launch.json`: *mob
 **Real phone on the same Wi-Fi:** override the URL with your PC's LAN IP, e.g.
 `flutter run --dart-define-from-file=config/dev.json --dart-define=API_BASE_URL=http://192.168.1.20:3000`,
 and allow port 3000 through the PC firewall. Plain HTTP is allowed only in debug builds.
+The IP is built into the app, so give the PC a fixed address (a DHCP reservation on the
+router); otherwise the app stops connecting when the router assigns a new one. Setting up the
+kiosk tablet: [docs/KIOSK_SETUP.md](docs/KIOSK_SETUP.md).
 
 **Testing token refresh:** set `JWT_ACCESS_TTL=1m` in `backend/.env`, restart the backend, log in,
 wait over a minute and use the app: the next request gets `401`, the app refreshes the token and

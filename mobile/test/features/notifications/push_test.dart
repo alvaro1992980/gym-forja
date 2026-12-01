@@ -184,5 +184,115 @@ void main() {
         expect(find.byType(MemberDetailScreen), findsOneWidget);
       },
     );
+
+    testWidgets('the same open event twice is handled once (QA #10)', (
+      tester,
+    ) async {
+      await h.open(tester, '/admin', push: push, notifications: notifications);
+      const data = {'memberId': 'm1', 'notificationId': 'n1'};
+      push.openedCtrl
+        ..add(data)
+        ..add(data);
+      await tester.pumpAndSettle();
+      verify(() => notifications.markRead('n1')).called(1);
+      // Back goes to the dashboard, with no second copy of the detail.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(MemberDetailScreen), findsNothing);
+    });
+
+    testWidgets('opening the member again reloads its detail (QA #9)', (
+      tester,
+    ) async {
+      await h.open(tester, '/admin', push: push, notifications: notifications);
+      push.openedCtrl.add({'memberId': 'm1', 'notificationId': 'n1'});
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      clearInteractions(h.members);
+      push.openedCtrl.add({'memberId': 'm1', 'notificationId': 'n2'});
+      await tester.pumpAndSettle();
+      verify(() => h.members.detail('m1')).called(1);
+    });
+  });
+
+  group('refresh after a push (QA 2026-12-01 #8, #9)', () {
+    late MockMemberRepository member;
+
+    setUp(() {
+      member = defaultMemberRepo();
+      push.permissionStatus = PushPermission.granted;
+    });
+
+    Future<void> openMember(WidgetTester tester) => pumpGymApp(
+      tester,
+      repo: auth,
+      storage: MemoryTokenStorage(storedTokens),
+      push: push,
+      notifications: notifications,
+      preferences: prefs,
+      member: member,
+    );
+
+    testWidgets('back from the background: badge and home reload', (
+      tester,
+    ) async {
+      await openMember(tester);
+      clearInteractions(notifications);
+      clearInteractions(member);
+
+      // Home button and back, through every state as on a real phone.
+      for (final s in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      verify(
+        () => notifications.inbox(
+          page: any(named: 'page'),
+          size: any(named: 'size'),
+        ),
+      ).called(greaterThanOrEqualTo(1));
+      verify(member.membership).called(1);
+    });
+
+    testWidgets('a tapped push opens home with fresh data', (tester) async {
+      await openMember(tester);
+      clearInteractions(member);
+      push.openedCtrl.add({'screen': 'home', 'notificationId': 'n9'});
+      await tester.pumpAndSettle();
+      expect(find.byType(MemberHomeScreen), findsOneWidget);
+      verify(member.membership).called(1);
+    });
+  });
+
+  testWidgets('kiosk: no permission dialog and no device (QA #2)', (
+    tester,
+  ) async {
+    when(auth.me).thenAnswer((_) async => fakeUser(role: Role.kiosk));
+    push.permissionStatus = PushPermission.granted;
+    await pumpGymApp(
+      tester,
+      repo: auth,
+      storage: MemoryTokenStorage(storedTokens),
+      push: push,
+      notifications: notifications,
+      preferences: prefs,
+    );
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text(en.pushExplainTitle), findsNothing);
+    expect(push.permissionRequests, 0);
+    verifyNever(() => notifications.registerDevice(any(), any()));
+    await tester.pumpWidget(const SizedBox());
   });
 }

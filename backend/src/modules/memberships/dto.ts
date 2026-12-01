@@ -23,7 +23,7 @@ import {
   TrimKeepNull,
   TrimToUndefined,
 } from '../../common/validation/decorators';
-import { IsPhone } from '../../common/validation/phone.decorator';
+import { IsAccountPhone } from '../../common/validation/phone.decorator';
 import { MAX_MONTHS, MIN_MONTHS } from './membership-rules';
 
 const NOTE_MAX = 500;
@@ -87,7 +87,7 @@ export class CreateMemberDto extends PaymentInputDto {
   @MaxLength(80)
   lastName: string;
 
-  @IsPhone()
+  @IsAccountPhone()
   phone: string;
 
   @ApiPropertyOptional()
@@ -151,7 +151,7 @@ export class UpdateMemberDto {
   lastName?: string;
 
   @IsOptional()
-  @IsPhone()
+  @IsAccountPhone()
   phone?: string;
 
   @ApiPropertyOptional({ nullable: true, type: String })

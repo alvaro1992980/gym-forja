@@ -255,6 +255,7 @@ class _NewStaffScreenState extends ConsumerState<NewStaffScreen> {
             ),
             PhoneField(
               key: const Key('staff.phone'),
+              forAccount: true,
               controller: _phone,
               countryCode: _countryCode,
               onCountryCodeChanged: (c) => setState(() => _countryCode = c),

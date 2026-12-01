@@ -38,3 +38,23 @@ export function normalizePhone(
 export function isNormalizedPhone(value: string): boolean {
   return NORMALIZED_PHONE_RE.test(value);
 }
+
+/**
+ * National number formats for countries where we know them. Bolivia (+591): 8 digits,
+ * mobiles start with 6 or 7 and landlines with the area digit 2–4 (5 is unassigned).
+ */
+const NATIONAL_FORMATS: Record<string, RegExp> = {
+  '+591': /^\+591[2-7]\d{7}$/,
+};
+
+/**
+ * [R-40] Whether a normalized number is acceptable for a new or edited account: valid
+ * E.164 and, for countries in NATIONAL_FORMATS, the right length and first digit.
+ * Login stays on the lenient isNormalizedPhone so accounts created before this check
+ * (e.g. 7-digit +591 numbers) can still sign in.
+ */
+export function isValidAccountPhone(value: string): boolean {
+  if (!isNormalizedPhone(value)) return false;
+  const code = Object.keys(NATIONAL_FORMATS).find((cc) => value.startsWith(cc));
+  return code === undefined || NATIONAL_FORMATS[code].test(value);
+}

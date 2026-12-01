@@ -14,11 +14,22 @@ class Validators {
   String? required(String? value) =>
       value == null || value.trim().isEmpty ? _l10n.validationRequired : null;
 
-  String? phone(String? value, {String countryCode = defaultCountryCode}) {
+  /// [forAccount]: the number of a new or edited account, which must also
+  /// match the national format (Bolivia: 8 digits). Login leaves it false.
+  String? phone(
+    String? value, {
+    String countryCode = defaultCountryCode,
+    bool forAccount = false,
+  }) {
     if (value == null || value.trim().isEmpty) return _l10n.validationRequired;
-    return normalizePhone(value, countryCode: countryCode) == null
-        ? _l10n.validationPhoneInvalid
-        : null;
+    final normalized = normalizePhone(value, countryCode: countryCode);
+    if (normalized == null) return _l10n.validationPhoneInvalid;
+    if (forAccount && !isValidAccountPhone(normalized)) {
+      return normalized.startsWith('+591')
+          ? _l10n.validationPhoneBolivia
+          : _l10n.validationPhoneInvalid;
+    }
+    return null;
   }
 
   static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');

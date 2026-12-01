@@ -18,6 +18,18 @@ void main() {
       expect(v.phone(''), en.validationRequired);
       expect(v.phone('123'), en.validationPhoneInvalid);
       expect(v.phone('71234567'), isNull);
+      // Login (default) stays lenient so older 7-digit accounts sign in.
+      expect(v.phone('7000001'), isNull);
+    });
+
+    test('[R-40] phone of a new or edited account', () {
+      expect(v.phone('71234567', forAccount: true), isNull);
+      expect(v.phone('7000001', forAccount: true), en.validationPhoneBolivia);
+      expect(v.phone('81234567', forAccount: true), en.validationPhoneBolivia);
+      expect(
+        v.phone('91112345678', countryCode: '+54', forAccount: true),
+        isNull,
+      );
     });
 
     test('[R-42] new password needs 8+ characters and must change', () {

@@ -96,6 +96,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get validationPhoneInvalid => 'Enter a valid phone number.';
 
   @override
+  String get validationPhoneBolivia =>
+      'Bolivian numbers have 8 digits (starting with 2 to 7).';
+
+  @override
   String validationPasswordTooShort(int min) {
     return 'Must be at least $min characters.';
   }

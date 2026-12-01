@@ -34,4 +34,18 @@ void main() {
       expect(normalizePhone('+5917123456789012'), isNull);
     });
   });
+
+  group('[R-40] isValidAccountPhone', () {
+    test('[R-40] Bolivia: 8 digits starting with 2–7', () {
+      expect(isValidAccountPhone('+59171234567'), isTrue);
+      expect(isValidAccountPhone('+59122123456'), isTrue);
+      expect(isValidAccountPhone('+5917000001'), isFalse);
+      expect(isValidAccountPhone('+591700000011'), isFalse);
+      expect(isValidAccountPhone('+59181234567'), isFalse);
+    });
+
+    test('[R-40] other countries: any valid E.164 number', () {
+      expect(isValidAccountPhone('+5491112345678'), isTrue);
+    });
+  });
 }

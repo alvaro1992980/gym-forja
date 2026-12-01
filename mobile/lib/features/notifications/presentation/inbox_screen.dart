@@ -99,7 +99,7 @@ class InboxScreen extends ConsumerWidget {
                           }
                           ref
                               .read(pushControllerProvider.notifier)
-                              .open(n.data);
+                              .open(n.data, fromInbox: true);
                         },
                       );
                     },

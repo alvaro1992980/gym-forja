@@ -171,7 +171,9 @@ class _Status extends StatelessWidget {
           ? Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.wifi_off, size: 96, color: theme.colorScheme.error),
+                // The kiosk can't tell a Wi-Fi problem from a server one
+                // (QA 2026-12-01 #5): a neutral "cloud off" icon fits both.
+                Icon(Icons.cloud_off, size: 96, color: theme.colorScheme.error),
                 const SizedBox(height: 16),
                 Text(
                   l10n.kioskOffline,

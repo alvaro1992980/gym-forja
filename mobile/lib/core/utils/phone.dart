@@ -41,3 +41,19 @@ String? normalizePhone(
   }
   return _normalized.hasMatch(value) ? value : null;
 }
+
+/// National formats we know, as in the backend's `isValidAccountPhone`.
+/// Bolivia (+591): 8 digits starting with 2–7.
+final _nationalFormats = {'+591': RegExp(r'^\+591[2-7]\d{7}$')};
+
+/// [R-40] Whether a normalized number is acceptable for a new or edited
+/// account. Login stays lenient so older accounts can still sign in.
+bool isValidAccountPhone(String normalized) {
+  if (!_normalized.hasMatch(normalized)) return false;
+  for (final entry in _nationalFormats.entries) {
+    if (normalized.startsWith(entry.key)) {
+      return entry.value.hasMatch(normalized);
+    }
+  }
+  return true;
+}

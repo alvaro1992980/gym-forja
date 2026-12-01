@@ -11,7 +11,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../common/pagination/pagination';
-import { IsPhone } from '../../common/validation/phone.decorator';
+import { IsAccountPhone } from '../../common/validation/phone.decorator';
 
 export const STAFF_ROLES = [Role.ADMIN, Role.TRAINER, Role.KIOSK] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
@@ -37,7 +37,7 @@ export class CreateStaffDto {
   @MaxLength(80)
   lastName: string;
 
-  @IsPhone()
+  @IsAccountPhone()
   phone: string;
 
   @ApiPropertyOptional()

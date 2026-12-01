@@ -414,6 +414,32 @@ describe('Admin members (e2e)', () => {
       await login(t.app, m.phone, 'Password123');
     });
 
+    it('[R-43] deactivate also removes the member’s registered devices', async () => {
+      const m = await createMemberViaApi(t.app, admin.accessToken);
+      const session = await activateMember(t.app, m);
+      await http()
+        .post('/api/v1/me/devices')
+        .set(...bearer(session.accessToken))
+        .send({ fcmToken: 'token-deactivate-1', platform: 'android' })
+        .expect(204);
+      expect(await t.prisma.device.count({ where: { userId: m.id } })).toBe(1);
+      await http()
+        .post(`/api/v1/admin/members/${m.id}/deactivate`)
+        .set(...auth())
+        .expect(200);
+      expect(await t.prisma.device.count({ where: { userId: m.id } })).toBe(0);
+    });
+
+    it('[R-40] editing a member to a 7-digit +591 number is rejected', async () => {
+      const m = await createMemberViaApi(t.app, admin.accessToken);
+      const res = await http()
+        .patch(`/api/v1/admin/members/${m.id}`)
+        .set(...auth())
+        .send({ phone: '7000011' })
+        .expect(400);
+      expect(res.body.code).toBe('VALIDATION_ERROR');
+    });
+
     it('[R-44] reset password: new temporary password, old one rejected, sessions revoked', async () => {
       const m = await createMemberViaApi(t.app, admin.accessToken);
       const session = await activateMember(t.app, m);

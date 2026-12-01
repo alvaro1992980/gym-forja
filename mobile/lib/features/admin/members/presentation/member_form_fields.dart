@@ -81,6 +81,7 @@ class MemberProfileFields extends StatelessWidget {
         ),
         PhoneField(
           key: const Key('member.phone'),
+          forAccount: true,
           controller: c.phone,
           countryCode: c.countryCode,
           onCountryCodeChanged: (code) {

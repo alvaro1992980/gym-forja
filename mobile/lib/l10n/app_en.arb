@@ -34,6 +34,7 @@
 
   "validationRequired": "This field is required.",
   "validationPhoneInvalid": "Enter a valid phone number.",
+  "validationPhoneBolivia": "Bolivian numbers have 8 digits (starting with 2 to 7).",
   "validationPasswordTooShort": "Must be at least {min} characters.",
   "validationPasswordsDontMatch": "The passwords don't match.",
   "validationPasswordSameAsCurrent": "The new password must be different from the current one.",

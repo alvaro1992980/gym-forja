@@ -35,6 +35,7 @@
 
   "validationRequired": "Este campo es obligatorio.",
   "validationPhoneInvalid": "Ingresa un número de teléfono válido.",
+  "validationPhoneBolivia": "Los números de Bolivia tienen 8 dígitos (empiezan con 2 a 7).",
   "validationPasswordTooShort": "Debe tener al menos {min} caracteres.",
   "@validationPasswordTooShort": { "placeholders": { "min": { "type": "int" } } },
   "validationPasswordsDontMatch": "Las contraseñas no coinciden.",

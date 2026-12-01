@@ -15,7 +15,12 @@ class PhoneField extends StatelessWidget {
     this.label,
     this.textInputAction = TextInputAction.next,
     this.autofill = false,
+    this.forAccount = false,
   });
+
+  /// True for the phone of a new or edited account (stricter rules, see
+  /// [Validators.phone]); false for login.
+  final bool forAccount;
 
   final TextEditingController controller;
   final String countryCode;
@@ -57,7 +62,9 @@ class PhoneField extends StatelessWidget {
           ),
         ),
       ),
-      validator: (v) => Validators(l10n).phone(v, countryCode: countryCode),
+      validator: (v) =>
+          Validators(l10n)
+              .phone(v, countryCode: countryCode, forAccount: forAccount),
     );
   }
 }

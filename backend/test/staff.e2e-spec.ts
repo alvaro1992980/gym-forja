@@ -2,7 +2,14 @@ import { Role } from '@prisma/client';
 import request from 'supertest';
 import { TestApp, createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
-import { bearer, createAndLogin, login, Session, uniquePhone } from './support/fixtures';
+import {
+  bearer,
+  createAndLogin,
+  createUser,
+  login,
+  Session,
+  uniquePhone,
+} from './support/fixtures';
 
 describe('Admin staff (e2e)', () => {
   let t: TestApp;
@@ -50,6 +57,26 @@ describe('Admin staff (e2e)', () => {
         .send({ role, firstName: 'X', lastName: role, phone: uniquePhone() })
         .expect(201);
       expect(res.body.role).toBe(role);
+    });
+
+    it.each(['7000001', '+591 700 0011', '81234567'])(
+      '[R-40] rejects a +591 number that is not 8 digits starting with 2–7: %p',
+      async (phone) => {
+        const res = await http()
+          .post('/api/v1/admin/staff')
+          .set(...bearer(admin.accessToken))
+          .send({ role: 'KIOSK', firstName: 'X', lastName: 'Y', phone })
+          .expect(400);
+        expect(res.body.code).toBe('VALIDATION_ERROR');
+      },
+    );
+
+    it('[R-40] an older account with a 7-digit +591 number can still log in', async () => {
+      // Deactivated afterwards so the role-filter and list counts below are unchanged.
+      const old = await createUser(t.prisma, { role: Role.TRAINER, phone: '+5917000001' });
+      const s = await login(t.app, '7000001', old.password);
+      expect(s.user.role).toBe('TRAINER');
+      await t.prisma.user.update({ where: { id: old.id }, data: { isActive: false } });
     });
 
     it('rejects role MEMBER (members are created with a membership in D3)', async () => {
