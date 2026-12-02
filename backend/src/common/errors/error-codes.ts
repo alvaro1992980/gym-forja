@@ -29,6 +29,9 @@ export const ErrorCode = {
   WRONG_CURRENT_PASSWORD: 'WRONG_CURRENT_PASSWORD',
   PASSWORD_UNCHANGED: 'PASSWORD_UNCHANGED',
   LAST_ACTIVE_ADMIN: 'LAST_ACTIVE_ADMIN',
+  INVALID_ACTIVATION_CODE: 'INVALID_ACTIVATION_CODE',
+  MEMBER_USE_ACTIVATION_CODE: 'MEMBER_USE_ACTIVATION_CODE',
+  SESSION_REPLACED: 'SESSION_REPLACED',
 
   // Memberships & payments (D3+)
   AMOUNT_NOTE_REQUIRED: 'AMOUNT_NOTE_REQUIRED',
@@ -73,6 +76,9 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   WRONG_CURRENT_PASSWORD: 'La contraseña actual no es correcta.',
   PASSWORD_UNCHANGED: 'La nueva contraseña debe ser distinta de la actual.',
   LAST_ACTIVE_ADMIN: 'Debe existir al menos un administrador activo.',
+  INVALID_ACTIVATION_CODE: 'El código no es válido o ya venció. Pide uno nuevo en recepción.',
+  MEMBER_USE_ACTIVATION_CODE: 'Los socios ingresan con el código que les da recepción.',
+  SESSION_REPLACED: 'Tu cuenta se abrió en otro teléfono. Pide un código nuevo en recepción.',
   AMOUNT_NOTE_REQUIRED: 'Si el monto cambia respecto al sugerido, debes agregar una nota.',
   MEMBERSHIP_EXPIRED: 'Tu membresía está vencida. Acércate a recepción para renovar.',
   START_DATE_OUT_OF_RANGE:

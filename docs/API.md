@@ -22,10 +22,11 @@ Live OpenAPI documentation (Swagger) is served by the backend:
 | Method | Path | Role | Since | Notes |
 |---|---|---|---|---|
 | GET | `/health` | public | D1 | `200 {status:"ok", db:"ok"}`; `503 {status:"error", db:"error"}` when the database is unreachable. Not rate-limited. |
-| POST | `/auth/login` | public | D2 | `{phone, password}` → `{accessToken, refreshToken, user}`. Phone in any format [R-40]. 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_INACTIVE`, 429 after 5 attempts/min per IP+phone. |
-| POST | `/auth/refresh` | public | D2 | `{refreshToken}` → same as login. Rotates; reusing a token revokes all of the user's tokens (401 `INVALID_REFRESH_TOKEN`). |
+| POST | `/auth/login` | public | D2 | Staff only. `{phone, password}` → `{accessToken, refreshToken, user}`. Phone in any format [R-40]. 401 `INVALID_CREDENTIALS`, 403 `ACCOUNT_INACTIVE`, 403 `MEMBER_USE_ACTIVATION_CODE` for members (after a correct password) [R-47], 429 after 5 attempts/min per IP+phone. |
+| POST | `/auth/activate` | public | D8.1 | Members. `{code}` (case, spaces and dashes ignored) → same as login; starts the member's only session [R-48]. 401 `INVALID_ACTIVATION_CODE` (unknown, expired or used), 403 `ACCOUNT_INACTIVE`, 429 after 10 attempts/min per IP or 20 failures/min overall. |
+| POST | `/auth/refresh` | public | D2 | `{refreshToken}` → same as login. Rotates; reusing a token revokes all of the user's tokens (401 `INVALID_REFRESH_TOKEN`). A member token from a replaced session → 401 `SESSION_REPLACED` [R-48]. |
 | POST | `/auth/logout` | any | D2 | `{refreshToken, fcmToken?}` → 204. |
-| POST | `/auth/change-password` | any | D2 | `{currentPassword, newPassword}` → 204; clears `mustChangePassword`. 400 `WRONG_CURRENT_PASSWORD`, `PASSWORD_UNCHANGED`. |
+| POST | `/auth/change-password` | staff | D2 | `{currentPassword, newPassword}` → 204; clears `mustChangePassword`. 400 `WRONG_CURRENT_PASSWORD`, `PASSWORD_UNCHANGED`; 403 `MEMBER_USE_ACTIVATION_CODE` for members. |
 | GET | `/me` | any | D2 | Profile (+ `membership {tier, startDate, endDate, daysLeft, status}` for members). |
 | POST | `/admin/staff` | ADMIN | D2 | `{role: ADMIN\|TRAINER\|KIOSK, firstName, lastName, phone, email?}` → 201 with `temporaryPassword` (shown once). 409 `PHONE_ALREADY_EXISTS` / `EMAIL_ALREADY_EXISTS`. |
 | GET | `/admin/staff` | ADMIN | D2 | Paginated; `?role=`, `?includeInactive=true`. |
@@ -33,10 +34,11 @@ Live OpenAPI documentation (Swagger) is served by the backend:
 | POST | `/admin/staff/:id/reactivate` | ADMIN | D2 | |
 
 | GET | `/admin/members/preview` | ADMIN | D3 | `?tier&months&startDate?` → `{periodStart, periodEnd, suggestedAmount, currency, tierApplies}` for a new member. |
-| POST | `/admin/members` | ADMIN | D3 | User + membership + NEW payment (one transaction). Returns member detail + `temporaryPassword`. 400 `START_DATE_OUT_OF_RANGE`, `AMOUNT_NOTE_REQUIRED`; 409 phone/email. |
+| POST | `/admin/members` | ADMIN | D3 | User + membership + NEW payment (one transaction). Returns member detail (incl. `activatedAt`) + `activationCode`, `activationCodeExpiresAt` (15 min) [R-46]. 400 `START_DATE_OUT_OF_RANGE`, `AMOUNT_NOTE_REQUIRED`; 409 phone/email. |
 | GET | `/admin/members` | ADMIN | D3 | `q, tier, status=active\|expiring\|expired\|inactive, expiringWithinDays, trainerId, sort=name\|endDate\|createdAt`, paginated. |
 | GET / PATCH | `/admin/members/:id` | ADMIN | D3 | Detail (profile incl. medical notes, membership, trainer, last 10 check-ins, payments). PATCH: profile fields only; `null` clears. |
-| POST | `/admin/members/:id/deactivate` · `/reactivate` · `/reset-password` | ADMIN | D3 | [R-43] / [R-44]; reset returns `temporaryPassword`. |
+| POST | `/admin/members/:id/deactivate` · `/reactivate` | ADMIN | D3 | [R-43]. |
+| POST | `/admin/members/:id/activation-code` | ADMIN | D8.1 | New code `{activationCode, activationCodeExpiresAt}`; voids unused ones; the current phone is signed out only when the code is used [R-46]. 409 `ACCOUNT_INACTIVE`. Replaces `/reset-password`. |
 | GET | `/admin/members/:id/payments/preview` | ADMIN | D3 | `?tier&months` → period [R-07]/[R-08], suggested amount [R-10], `tierApplies: unchanged\|now\|scheduled` [R-09]. |
 | POST | `/admin/members/:id/payments` | ADMIN | D3 | `{tier, months, amount, method, note?, applyTierNow?}` → `{payment, membership}`. |
 | POST | `/admin/members/:id/tier-change/preview` | ADMIN | D3 | `{toTier}` → `{fromTier, toTier, isUpgrade, daysLeft, suggestedAmount, currency, warning}`. |

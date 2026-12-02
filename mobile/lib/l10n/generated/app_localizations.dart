@@ -188,6 +188,54 @@ abstract class AppLocalizations {
   /// **'Ingresar'**
   String get loginSubmit;
 
+  /// No description provided for @loginModeMember.
+  ///
+  /// In es, this message translates to:
+  /// **'Soy socio'**
+  String get loginModeMember;
+
+  /// No description provided for @loginModeStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal'**
+  String get loginModeStaff;
+
+  /// No description provided for @loginCodeSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el código que te dio recepción. Solo lo necesitas una vez.'**
+  String get loginCodeSubtitle;
+
+  /// No description provided for @loginStaffSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Administradores, entrenadores y kiosko.'**
+  String get loginStaffSubtitle;
+
+  /// No description provided for @loginCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de activación'**
+  String get loginCodeLabel;
+
+  /// No description provided for @loginCodeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El código tiene 4 letras o números.'**
+  String get loginCodeInvalid;
+
+  /// No description provided for @loginUseCodeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los socios ingresan con el código que les da recepción.'**
+  String get loginUseCodeHint;
+
+  /// No description provided for @loginSessionReplaced.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se abrió en otro teléfono. Pide un código nuevo en recepción para usarla aquí.'**
+  String get loginSessionReplaced;
+
   /// No description provided for @changePasswordTitle.
   ///
   /// In es, this message translates to:
@@ -463,6 +511,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono o contraseña incorrectos.'**
   String get errorInvalidCredentials;
+
+  /// No description provided for @errorInvalidActivationCode.
+  ///
+  /// In es, this message translates to:
+  /// **'El código no es válido o ya venció. Pide uno nuevo en recepción.'**
+  String get errorInvalidActivationCode;
 
   /// No description provided for @errorPasswordChangeRequired.
   ///
@@ -950,11 +1004,29 @@ abstract class AppLocalizations {
   /// **'Editar datos'**
   String get actionEdit;
 
-  /// No description provided for @actionResetPassword.
+  /// No description provided for @actionActivationCode.
   ///
   /// In es, this message translates to:
-  /// **'Restablecer contraseña'**
-  String get actionResetPassword;
+  /// **'Código de activación'**
+  String get actionActivationCode;
+
+  /// No description provided for @activationCodeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Se generará un código nuevo para abrir la cuenta en un teléfono. Cuando lo use, el teléfono actual se cerrará. ¿Continuar?'**
+  String get activationCodeConfirm;
+
+  /// No description provided for @memberActivatedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'App activada el {date}'**
+  String memberActivatedAt(String date);
+
+  /// No description provided for @memberNotActivated.
+  ///
+  /// In es, this message translates to:
+  /// **'App sin activar'**
+  String get memberNotActivated;
 
   /// No description provided for @actionDeactivate.
   ///
@@ -967,12 +1039,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reactivar'**
   String get actionReactivate;
-
-  /// No description provided for @resetPasswordConfirm.
-  ///
-  /// In es, this message translates to:
-  /// **'Se generará una contraseña temporal nueva y se cerrarán todas sus sesiones. ¿Continuar?'**
-  String get resetPasswordConfirm;
 
   /// No description provided for @deactivateConfirm.
   ///
@@ -1297,6 +1363,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hola {name}, ya puedes ingresar a la app del gimnasio.\nUsuario: {phone}\nContraseña temporal: {password}\nTe pedirá cambiarla al entrar.'**
   String tempPasswordShareText(String name, String phone, String password);
+
+  /// No description provided for @activationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de activación'**
+  String get activationTitle;
+
+  /// No description provided for @activationCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta lista: {name}'**
+  String activationCreated(String name);
+
+  /// No description provided for @activationHowTo.
+  ///
+  /// In es, this message translates to:
+  /// **'El socio instala la app, elige «Soy socio» y escribe este código. Sirve una sola vez.'**
+  String get activationHowTo;
+
+  /// No description provided for @activationExpiresIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence en {time}'**
+  String activationExpiresIn(String time);
+
+  /// No description provided for @activationExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'El código venció. Genera otro.'**
+  String get activationExpired;
+
+  /// No description provided for @activationNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar otro código'**
+  String get activationNew;
+
+  /// No description provided for @activationCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Código copiado.'**
+  String get activationCopied;
+
+  /// No description provided for @activationShareText.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {name}, ya puedes usar la app del gimnasio.\nAbre la app, elige «Soy socio» y escribe el código: {code}\nVence en 15 minutos y sirve una sola vez.'**
+  String activationShareText(String name, String code);
+
+  /// No description provided for @memberLogoutConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Para volver a entrar necesitarás un código nuevo de recepción. ¿Cerrar sesión?'**
+  String get memberLogoutConfirm;
 
   /// No description provided for @morePricing.
   ///

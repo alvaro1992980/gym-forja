@@ -96,6 +96,10 @@ void main() {
       await openAsMember(tester);
       await tester.tap(find.byTooltip(en.logout));
       await tester.pumpAndSettle();
+      // [R-47] Members confirm: coming back needs a new code.
+      expect(find.text(en.memberLogoutConfirm), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dialog.confirm')));
+      await tester.pumpAndSettle();
       verify(() => auth.logout('refresh', fcmToken: 'fcm-token-1')).called(1);
       expect(find.byType(LoginScreen), findsOneWidget);
     });

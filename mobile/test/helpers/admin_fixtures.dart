@@ -24,6 +24,12 @@ class MockDeviceActions extends Mock implements DeviceActions {}
 /// Tests run on 2026-11-19 10:00.
 final testClock = Clock(() => DateTime(2026, 11, 19, 10));
 
+/// [R-46] An activation code generated "now" (15 minutes left).
+ActivationCode testCode([String code = 'K7MP']) => ActivationCode(
+  code: code,
+  expiresAt: testClock.now().add(const Duration(minutes: 15)),
+);
+
 const admin = PersonRef(id: 'a1', firstName: 'Ana', lastName: 'Rojas');
 
 MemberListItem listItem({

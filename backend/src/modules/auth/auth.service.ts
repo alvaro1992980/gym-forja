@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { Role } from '@prisma/client';
 import { ClockService } from '../../common/clock/clock.service';
 import { formatLocalDate } from '../../common/date/gym-date';
 import { AppException } from '../../common/errors/app.exception';
@@ -29,6 +30,10 @@ export class AuthService {
     if (!user.isActive) {
       throw new AppException(HttpStatus.FORBIDDEN, ErrorCode.ACCOUNT_INACTIVE);
     }
+    // [R-47] Checked after the password, so it reveals nothing to someone who does not know it.
+    if (user.role === Role.MEMBER) {
+      throw new AppException(HttpStatus.FORBIDDEN, ErrorCode.MEMBER_USE_ACTIVATION_CODE);
+    }
     return this.tokens.issue(user);
   }
 
@@ -45,6 +50,10 @@ export class AuthService {
 
   async changePassword(userId: string, dto: ChangePasswordDto): Promise<void> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    // [R-47] Members have no password to change.
+    if (user.role === Role.MEMBER) {
+      throw new AppException(HttpStatus.FORBIDDEN, ErrorCode.MEMBER_USE_ACTIVATION_CODE);
+    }
     if (!(await verifyPassword(user.passwordHash, dto.currentPassword))) {
       throw new AppException(HttpStatus.BAD_REQUEST, ErrorCode.WRONG_CURRENT_PASSWORD);
     }

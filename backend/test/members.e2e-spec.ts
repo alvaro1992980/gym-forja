@@ -8,9 +8,10 @@ import {
   bearer,
   createAndLogin,
   createMemberViaApi,
-  login,
   seedTestBase,
   Session,
+  signInMember,
+  signInWithCode,
   uniquePhone,
 } from './support/fixtures';
 
@@ -40,7 +41,7 @@ describe('Admin members (e2e)', () => {
   });
 
   describe('POST /admin/members', () => {
-    it('[R-41] creates user + membership + NEW payment and returns a temporary password that works for login', async () => {
+    it('[R-46] creates user + membership + NEW payment and returns an activation code that signs the member in', async () => {
       const res = await http()
         .post('/api/v1/admin/members')
         .set(...auth())
@@ -65,7 +66,7 @@ describe('Admin members (e2e)', () => {
         birthDate: '1995-03-10',
         medicalNotes: 'Lesión de rodilla',
         isActive: true,
-        mustChangePassword: true,
+        activatedAt: null,
         trainer: null,
         assignment: null,
         recentCheckins: [],
@@ -77,7 +78,9 @@ describe('Admin members (e2e)', () => {
           status: 'active', // [R-01]
         },
       });
-      expect(res.body.temporaryPassword).toMatch(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/);
+      expect(res.body.temporaryPassword).toBeUndefined();
+      expect(res.body.activationCode).toMatch(/^[A-HJKMNP-Z2-9]{4}$/);
+      expect(res.body.activationCodeExpiresAt).toBe('2026-11-19T16:15:00.000Z'); // 15 min
       expect(res.body.payments).toHaveLength(1);
       // [R-06] every payment field
       expect(res.body.payments[0]).toMatchObject({
@@ -96,8 +99,18 @@ describe('Admin members (e2e)', () => {
         voidedAt: null,
       });
 
-      const s = await login(t.app, '71112222', res.body.temporaryPassword as string);
-      expect(s.user).toMatchObject({ role: 'MEMBER', mustChangePassword: true });
+      const s = (
+        await http()
+          .post('/api/v1/auth/activate')
+          .send({ code: (res.body.activationCode as string).toLowerCase() })
+          .expect(200)
+      ).body as Session;
+      expect(s.user).toMatchObject({ role: 'MEMBER', mustChangePassword: false });
+      const detail = await http()
+        .get(`/api/v1/admin/members/${res.body.id as string}`)
+        .set(...auth())
+        .expect(200);
+      expect(detail.body.activatedAt).toBe(NOW.replace('Z', '.000Z'));
     });
 
     it('[R-04] month-end start date: 2026-01-31 + 1 month ends 2026-02-27', async () => {
@@ -391,7 +404,7 @@ describe('Admin members (e2e)', () => {
       expect(res.body.code).toBe('PHONE_ALREADY_EXISTS');
     });
 
-    it('[R-43] deactivate: isActive = false, sessions revoked, login refused; reactivate restores', async () => {
+    it('[R-43] deactivate: isActive = false, sessions revoked, no new code; reactivate + new code restores', async () => {
       const m = await createMemberViaApi(t.app, admin.accessToken);
       const session = await activateMember(t.app, m);
       const res = await http()
@@ -403,15 +416,20 @@ describe('Admin members (e2e)', () => {
         .post('/api/v1/auth/refresh')
         .send({ refreshToken: session.refreshToken })
         .expect(401);
-      await http()
-        .post('/api/v1/auth/login')
-        .send({ phone: m.phone, password: 'Password123' })
-        .expect(403);
+      const refused = await http()
+        .post(`/api/v1/admin/members/${m.id}/activation-code`)
+        .set(...auth())
+        .expect(409);
+      expect(refused.body.code).toBe('ACCOUNT_INACTIVE');
       await http()
         .post(`/api/v1/admin/members/${m.id}/reactivate`)
         .set(...auth())
         .expect(200);
-      await login(t.app, m.phone, 'Password123');
+      const again = await signInMember(t.app, m.id);
+      await http()
+        .get('/api/v1/me')
+        .set(...bearer(again.accessToken))
+        .expect(200);
     });
 
     it('[R-43] deactivate also removes the member’s registered devices', async () => {
@@ -440,25 +458,37 @@ describe('Admin members (e2e)', () => {
       expect(res.body.code).toBe('VALIDATION_ERROR');
     });
 
-    it('[R-44] reset password: new temporary password, old one rejected, sessions revoked', async () => {
+    it('[R-46] [R-48] a new code keeps the current phone until it is used, then replaces it', async () => {
       const m = await createMemberViaApi(t.app, admin.accessToken);
-      const session = await activateMember(t.app, m);
+      const phoneA = await activateMember(t.app, m);
       const res = await http()
-        .post(`/api/v1/admin/members/${m.id}/reset-password`)
+        .post(`/api/v1/admin/members/${m.id}/activation-code`)
         .set(...auth())
         .expect(200);
-      const temp = res.body.temporaryPassword as string;
-      expect(temp).toMatch(/^[A-HJ-NP-Za-km-np-z2-9]{8}$/);
+      expect(res.body.activationCode).toMatch(/^[A-HJKMNP-Z2-9]{4}$/);
+      // Generating alone signs nobody out.
       await http()
-        .post('/api/v1/auth/refresh')
-        .send({ refreshToken: session.refreshToken })
+        .get('/api/v1/me')
+        .set(...bearer(phoneA.accessToken))
+        .expect(200);
+
+      const phoneB = await signInWithCode(t.app, res.body.activationCode as string);
+      await http()
+        .get('/api/v1/me')
+        .set(...bearer(phoneA.accessToken))
         .expect(401);
       await http()
-        .post('/api/v1/auth/login')
-        .send({ phone: m.phone, password: 'Password123' })
-        .expect(401);
-      const s = await login(t.app, m.phone, temp);
-      expect(s.user.mustChangePassword).toBe(true);
+        .get('/api/v1/me')
+        .set(...bearer(phoneB.accessToken))
+        .expect(200);
+    });
+
+    it('the old member password reset endpoint is gone (replaced by activation codes)', async () => {
+      const m = await createMemberViaApi(t.app, admin.accessToken);
+      await http()
+        .post(`/api/v1/admin/members/${m.id}/reset-password`)
+        .set(...auth())
+        .expect(404);
     });
   });
 

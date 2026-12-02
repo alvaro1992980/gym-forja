@@ -134,6 +134,8 @@ void main() {
       when(() => repo.logout(any())).thenAnswer((_) async {});
 
       await pumpGymApp(tester, repo: repo, storage: storage);
+      await tester.tap(find.byKey(const Key('login.mode.staff')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('login.phone')), '70000000');
       await tester.enterText(
         find.byKey(const Key('login.password')),

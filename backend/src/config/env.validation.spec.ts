@@ -13,6 +13,7 @@ describe('validateEnv', () => {
     expect(env.PORT).toBe(3000);
     expect(env.JWT_ACCESS_TTL).toBe('15m');
     expect(env.JWT_REFRESH_TTL_DAYS).toBe(30);
+    expect(env.MEMBER_REFRESH_TTL_DAYS).toBe(365);
     expect(env.QR_TOKEN_TTL_SECONDS).toBe(45);
     expect(env.GYM_TIMEZONE).toBe('America/La_Paz');
     expect(env.PUSH_ENABLED).toBe(false);

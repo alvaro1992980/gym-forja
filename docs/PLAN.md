@@ -137,11 +137,16 @@ A mobile app for a single gym with three kinds of users:
 ### 3.8 Accounts
 
 - **[R-40]** Login identifier is the **phone number** (unique, normalized to digits with country code, default `+591`). Email is optional and unique when present.
-- **[R-41]** Admin creates the account with a **temporary password** (generated, 8 characters, shown once to the admin, shareable via a "copy/share" button). `mustChangePassword = true` forces a password change at first login.
+- **[R-41]** Admin creates **staff** accounts (ADMIN, TRAINER, KIOSK) with a **temporary password** (generated, 8 characters, shown once to the admin, shareable via a "copy/share" button). `mustChangePassword = true` forces a password change at first login. Members get an activation code instead [R-46] (changed 2026-12-02, see DECISIONS).
 - **[R-42]** Passwords: minimum 8 characters, hashed with **argon2**.
 - **[R-43]** Deactivating a member sets `isActive = false`, revokes all refresh tokens and hides them from default lists. No hard delete in v1.
-- **[R-44]** Admin can reset a member's password (generates a new temporary password and revokes sessions).
+- **[R-44]** ~~Admin can reset a member's password~~ Replaced for members by a new activation code [R-46] (2026-12-02).
 - **[R-45]** At least one active ADMIN must always exist. Deactivating the last admin is rejected.
+- **[R-46]** A new member gets an **activation code** instead of a password: 4 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no 0/O, 1/I/L), **valid 15 minutes, single use**, shown once to the admin with copy/share, stored only as an HMAC. The admin can generate a new code at any time (new or lost phone); it voids the member's unused codes and does **not** sign the current phone out until it is used.
+- **[R-47]** Members sign in **only** with a code (`POST /auth/activate`). Password login with correct member credentials returns `403 MEMBER_USE_ACTIVATION_CODE`; members cannot change a password. Staff keep phone + password.
+- **[R-48]** **One session per member.** Using a code revokes every other refresh token of the member, deletes their devices and sets `User.activeSessionId`. Access tokens carry `sid`; a member's token with another `sid` is rejected at once (401), and refreshing it returns `401 SESSION_REPLACED` without touching the new session. A copied refresh token is caught by reuse detection.
+- **[R-49]** A member session is **persistent**: sliding refresh tokens of `MEMBER_REFRESH_TTL_DAYS` (365). Renewal, tier change and expiry do not touch it (an expired member stays signed in; check-in is denied by [R-20]). Deactivation ends it [R-43].
+- Brute force on codes: `/auth/activate` allows 10 attempts/min per IP, plus a global cap of 20 failed activations per minute (then `429` for everyone until the minute passes). Every failure is the same `401 INVALID_ACTIVATION_CODE`.
 
 ---
 
@@ -313,6 +318,8 @@ model User {
   passwordHash       String
   mustChangePassword Boolean  @default(true)
   isActive           Boolean  @default(true)
+  activeSessionId    String?                   // [R-48] members: the only valid session
+  activatedAt        DateTime?                 // [R-46] last activation with a code
   birthDate          DateTime? @db.Date
   gender             String?
   emergencyContact   String?
@@ -341,9 +348,25 @@ model RefreshToken {
   userId     String
   user       User     @relation(fields: [userId], references: [id])
   tokenHash  String   @unique
+  sessionId  String?                           // [R-48] kept on rotation
   expiresAt  DateTime
   revokedAt  DateTime?
   createdAt  DateTime @default(now())
+  @@index([userId])
+}
+
+// [R-46] Member activation code (added 2026-12-02). Only an HMAC is stored; unique among live codes.
+model ActivationCode {
+  id          String    @id @default(uuid())
+  userId      String
+  codeHash    String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  voidedAt    DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  @@index([codeHash])
   @@index([userId])
 }
 
@@ -642,23 +665,24 @@ Conventions:
 ### 8.1 Auth
 | Method | Path | Role | Body / Notes | Response |
 |---|---|---|---|---|
-| POST | `/auth/login` | public | `{phone, password}` | `{accessToken, refreshToken, user: {id, role, firstName, lastName, mustChangePassword}}` |
+| POST | `/auth/login` | public | `{phone, password}`; staff only, members get `403 MEMBER_USE_ACTIVATION_CODE` [R-47] | `{accessToken, refreshToken, user: {id, role, firstName, lastName, mustChangePassword}}` |
+| POST | `/auth/activate` | public | `{code}` (member activation code [R-46]–[R-48]) | same as login |
 | POST | `/auth/refresh` | public | `{refreshToken}`; rotates the token (old one revoked) | same as login |
 | POST | `/auth/logout` | any | `{refreshToken}`; also deletes the device FCM token if `fcmToken` is sent | `204` |
 | POST | `/auth/change-password` | any | `{currentPassword, newPassword}`; sets `mustChangePassword=false` | `204` |
 | GET | `/me` | any | — | user profile + membership summary (members) |
 
-Access token TTL 15 min, refresh token TTL 30 days (hashed in DB). When `mustChangePassword` is true, every endpoint except `change-password`, `logout` and `me` returns `403 PASSWORD_CHANGE_REQUIRED`.
+Access token TTL 15 min, refresh token TTL 30 days for staff and 365 days for members [R-49] (hashed in DB). When `mustChangePassword` is true, every endpoint except `change-password`, `logout` and `me` returns `403 PASSWORD_CHANGE_REQUIRED`.
 
 ### 8.2 Users (admin)
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/admin/members` | Body: `{firstName, lastName, phone, email?, birthDate?, gender?, emergencyContact?, medicalNotes?, tier, months, startDate?, amount, method, note?}` → creates user + membership + first payment (`kind=NEW`) in **one transaction**. Returns member + `temporaryPassword` (only time it's returned). Errors: `PHONE_ALREADY_EXISTS`, `EMAIL_ALREADY_EXISTS`, `AMOUNT_NOTE_REQUIRED` |
+| POST | `/admin/members` | Body: `{firstName, lastName, phone, email?, birthDate?, gender?, emergencyContact?, medicalNotes?, tier, months, startDate?, amount, method, note?}` → creates user + membership + first payment (`kind=NEW`) in **one transaction**. Returns member + `activationCode` + `activationCodeExpiresAt` (only time the code is returned) [R-46]. Errors: `PHONE_ALREADY_EXISTS`, `EMAIL_ALREADY_EXISTS`, `AMOUNT_NOTE_REQUIRED` |
 | GET | `/admin/members` | Filters: `q` (name/phone), `tier`, `status=active|expiring|expired|inactive`, `expiringWithinDays`, `trainerId`; sort by `name|endDate|createdAt` |
 | GET | `/admin/members/:id` | Profile, membership, daysLeft, last 10 check-ins, payments, assignment, trainer |
 | PATCH | `/admin/members/:id` | Edit profile fields (not tier/dates) |
 | POST | `/admin/members/:id/deactivate` / `reactivate` | [R-43] |
-| POST | `/admin/members/:id/reset-password` | Returns new `temporaryPassword` [R-44] |
+| POST | `/admin/members/:id/activation-code` | New `activationCode` + `activationCodeExpiresAt` [R-46]; 409 `ACCOUNT_INACTIVE` for a deactivated member |
 | POST | `/admin/staff` | Create TRAINER, ADMIN or KIOSK: `{role, firstName, lastName, phone, email?}` → `temporaryPassword` |
 | GET | `/admin/staff` | List staff |
 
@@ -800,14 +824,14 @@ General UX rules:
    2. Membership: tier selector (shows monthly price), months (1, 2, 3, 6, 12 or custom 1-12), start date (default today).
    3. Payment: suggested amount (from preview), editable amount, method, note (required if the amount changed).
    4. Summary → Confirm.
-   5. Result screen shows the **temporary password** with "Copiar" and "Compartir por WhatsApp" (share_plus) and a warning that it is shown only once.
+   5. Result screen shows the **activation code** [R-46] in large letters with a 15-minute countdown, "Copiar" and "Compartir por WhatsApp" (share_plus, with instructions), and "Generar otro código" once it expires.
 4. **Member detail:** header (name, phone with call/WhatsApp buttons, tier badge, status, days left as a progress ring), tabs:
    - *Membresía:* start/end dates, buttons **Renovar**, **Cambiar plan (tier)**.
    - *Pagos:* list with void option (asks for the reason).
    - *Ingresos:* check-in history + denied attempts.
    - *Entrenamiento* (PLUS+): assigned plan, next day, last sessions; button "Asignar plan".
    - *Entrenador* (PREMIUM): assign/change trainer.
-   - *Datos:* edit profile, reset password, deactivate/reactivate.
+   - *Datos:* edit profile, app status ("App activada el …" / "App sin activar"), **Código de activación** (new phone), deactivate/reactivate.
 5. **Renew dialog/screen:** tier, months → calls preview → shows "Nuevo periodo: 15/12/2026 – 14/01/2027" + suggested amount → amount, method, note → confirm.
 6. **Tier change screen:** select target tier → preview shows upgrade charge or downgrade warning [R-13]/[R-14] → confirm.
 7. **Check-ins (live):** two tabs, **Adentro ahora** and **Hoy**. New check-ins appear at the top with an animation and a short sound/vibration (can be turned off in settings). Denied attempts show in red.

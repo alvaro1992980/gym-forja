@@ -431,6 +431,12 @@ export class MemberDetailDto {
   @ApiPropertyOptional({ nullable: true, type: String }) medicalNotes: string | null;
   @ApiProperty() isActive: boolean;
   @ApiProperty() mustChangePassword: boolean;
+  @ApiPropertyOptional({
+    nullable: true,
+    type: Date,
+    description: '[R-46] Last sign-in with an activation code; null = not activated yet',
+  })
+  activatedAt: Date | null;
   @ApiProperty() createdAt: Date;
   @ApiProperty({ type: MembershipDto }) membership: MembershipDto;
   @ApiPropertyOptional({ type: PersonRefDto, nullable: true }) trainer: PersonRefDto | null;
@@ -444,12 +450,17 @@ export class MemberDetailDto {
   assignment: null;
 }
 
-export class CreatedMemberDto extends MemberDetailDto {
-  @ApiProperty({ description: '[R-41] Shown only once' }) temporaryPassword: string;
+export class ActivationCodeDto {
+  @ApiProperty({ example: 'K7MP', description: '[R-46] Shown only once, single use' })
+  activationCode: string;
+  @ApiProperty({ description: '[R-46] 15 minutes after it was generated' })
+  activationCodeExpiresAt: Date;
 }
 
-export class TemporaryPasswordDto {
-  @ApiProperty({ description: '[R-44] Shown only once' }) temporaryPassword: string;
+export class CreatedMemberDto extends MemberDetailDto {
+  @ApiProperty({ example: 'K7MP', description: '[R-46] Shown only once, single use' })
+  activationCode: string;
+  @ApiProperty() activationCodeExpiresAt: Date;
 }
 
 export class PaymentTotalsDto {

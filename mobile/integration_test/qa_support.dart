@@ -135,6 +135,7 @@ class Api {
       options: _auth(admin),
     );
     memberIds[phone] = res.data!['id'] as String;
+    memberCodes[phone] = res.data!['activationCode'] as String;
     if (expired) {
       final payment = (res.data!['payments'] as List).first as Map;
       await dio.post<void>(
@@ -143,12 +144,34 @@ class Api {
         options: _auth(admin),
       );
     }
-    await activate(phone, res.data!['temporaryPassword'] as String);
     return phone;
   }
 
   /// Member id by phone, for members created here.
   final memberIds = <String, String>{};
+
+  /// [R-46] Unused activation code by member phone.
+  final memberCodes = <String, String>{};
+
+  /// [R-46] A fresh activation code for a member (a new phone).
+  Future<String> newCode(String admin, String phone) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/admin/members/${memberIds[phone]}/activation-code',
+      options: _auth(admin),
+    );
+    return memberCodes[phone] = res.data!['activationCode'] as String;
+  }
+
+  /// [R-47] Signs a member in through the API with their unused code and
+  /// returns the access token. The code is used up: [uiActivate] needs a new
+  /// one, and it signs this API session out [R-48].
+  Future<String> memberToken(String phone) async {
+    final res = await dio.post<Map<String, dynamic>>(
+      '/auth/activate',
+      data: {'code': memberCodes.remove(phone)},
+    );
+    return res.data!['accessToken'] as String;
+  }
 
   /// Renews 1 month of BASIC at the list price.
   Future<void> renew(String admin, String memberId) async {
@@ -239,7 +262,9 @@ Future<void> tapOn(Finder f) async {
   await t.pump(const Duration(milliseconds: 300));
 }
 
+/// Staff login on the "Personal" tab.
 Future<void> uiLogin(String phone, String password) async {
+  await tapKey('login.mode.staff');
   await waitFor(find.byKey(const Key('login.phone')));
   await t.enterText(find.byKey(const Key('login.phone')), phone);
   await t.enterText(find.byKey(const Key('login.password')), password);
@@ -247,3 +272,16 @@ Future<void> uiLogin(String phone, String password) async {
 }
 
 String shownQr() => t.widget<KioskQr>(find.byKey(const Key('kiosk.qr'))).token;
+
+/// [R-47] Member login with an activation code (the default tab).
+Future<void> uiActivate(String code) async {
+  await waitFor(find.byKey(const Key('login.code')));
+  await t.enterText(find.byKey(const Key('login.code')), code);
+  await tapKey('login.submit');
+}
+
+/// Member logout: confirms that a new code is needed to come back [R-47].
+Future<void> uiMemberLogout() async {
+  await tapOn(find.byTooltip(l10n.logout));
+  await tapKey('dialog.confirm');
+}

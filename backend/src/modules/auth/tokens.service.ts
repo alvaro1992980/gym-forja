@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma, User } from '@prisma/client';
-import { createHash, randomBytes } from 'node:crypto';
+import { Prisma, Role, User } from '@prisma/client';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { AccessTokenPayload } from '../../common/auth/auth-user';
 import { ClockService } from '../../common/clock/clock.service';
 import { AppException } from '../../common/errors/app.exception';
@@ -30,17 +30,29 @@ export class TokensService {
     private readonly config: AppConfigService,
   ) {}
 
-  /** New access + refresh token pair for a user. */
-  async issue(user: User, db: Db = this.prisma): Promise<AuthResponseDto> {
+  /**
+   * New access + refresh token pair for a user. `sessionId` identifies one sign-in and is kept
+   * on rotation [R-48]; null only for sessions from before activation codes.
+   */
+  async issue(
+    user: User,
+    db: Db = this.prisma,
+    sessionId: string | null = randomUUID(),
+  ): Promise<AuthResponseDto> {
     const payload: AccessTokenPayload = { sub: user.id, role: user.role, typ: 'access' };
+    if (sessionId) payload.sid = sessionId;
     const accessToken = await this.jwt.signAsync(payload);
 
     const refreshToken = randomBytes(32).toString('base64url');
-    const ttlDays = this.config.get('JWT_REFRESH_TTL_DAYS');
+    // [R-49] Member sessions are persistent (sliding: every rotation starts a new period).
+    const ttlDays = this.config.get(
+      user.role === Role.MEMBER ? 'MEMBER_REFRESH_TTL_DAYS' : 'JWT_REFRESH_TTL_DAYS',
+    );
     await db.refreshToken.create({
       data: {
         userId: user.id,
         tokenHash: hashRefreshToken(refreshToken),
+        sessionId,
         expiresAt: new Date(this.clock.now().getTime() + ttlDays * MS_PER_DAY),
       },
     });
@@ -62,7 +74,9 @@ export class TokensService {
    * Rotation with reuse detection (section 10):
    *  - valid token → revoked and replaced by a new pair;
    *  - an already revoked token → treated as stolen: every token of that user is revoked;
-   *  - unknown/expired token or inactive user → 401.
+   *  - unknown/expired token or inactive user → 401;
+   *  - a member's token from a session replaced by a newer activation → 401 SESSION_REPLACED,
+   *    checked before reuse detection so the old phone cannot sign the new one out [R-48].
    */
   async rotate(refreshToken: string): Promise<AuthResponseDto> {
     const now = this.clock.now();
@@ -72,6 +86,9 @@ export class TokensService {
     });
     if (!stored) throw this.invalid();
 
+    if (isReplacedMemberSession(stored.user, stored.sessionId)) {
+      throw new AppException(HttpStatus.UNAUTHORIZED, ErrorCode.SESSION_REPLACED);
+    }
     if (stored.revokedAt) {
       await this.revokeAllForUser(stored.userId);
       this.logger.warn(
@@ -92,7 +109,7 @@ export class TokensService {
         data: { revokedAt: now },
       });
       if (count === 0) return null;
-      return this.issue(stored.user, tx);
+      return this.issue(stored.user, tx, stored.sessionId);
     });
 
     if (!result) {
@@ -122,4 +139,17 @@ export class TokensService {
   private invalid(): AppException {
     return new AppException(HttpStatus.UNAUTHORIZED, ErrorCode.INVALID_REFRESH_TOKEN);
   }
+}
+
+/**
+ * [R-48] True when a member has activated a newer session than `sessionId`. Sessions from
+ * before activation codes (activeSessionId null) are not replaced until the first activation.
+ */
+export function isReplacedMemberSession(
+  user: Pick<User, 'role' | 'activeSessionId'>,
+  sessionId: string | null | undefined,
+): boolean {
+  return (
+    user.role === Role.MEMBER && user.activeSessionId !== null && sessionId !== user.activeSessionId
+  );
 }

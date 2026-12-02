@@ -150,7 +150,7 @@ describe('Auth (e2e)', () => {
     });
 
     it('login is rate limited to 5 attempts per minute per IP + phone', async () => {
-      const user = await createUser(t.prisma, { role: Role.MEMBER });
+      const user = await createUser(t.prisma, { role: Role.TRAINER });
       for (let i = 0; i < 5; i++) {
         await http()
           .post('/api/v1/auth/login')
@@ -163,7 +163,7 @@ describe('Auth (e2e)', () => {
         .expect(429);
       expect(blocked.body.code).toBe('TOO_MANY_REQUESTS');
       // Another phone from the same IP is not blocked.
-      const other = await createUser(t.prisma, { role: Role.MEMBER });
+      const other = await createUser(t.prisma, { role: Role.TRAINER });
       await login(t.app, other.phone, other.password);
     });
   });
@@ -210,7 +210,8 @@ describe('Auth (e2e)', () => {
     });
 
     it('reusing a refresh token revokes ALL of that user’s tokens', async () => {
-      const { user, session: s1 } = await createAndLogin(t.app, t.prisma, Role.MEMBER);
+      // Staff may sign in on several devices; members have one session [R-48].
+      const { user, session: s1 } = await createAndLogin(t.app, t.prisma, Role.TRAINER);
       const s2 = await login(t.app, user.phone, user.password); // a second device
 
       const rotated = (
@@ -247,8 +248,8 @@ describe('Auth (e2e)', () => {
       expect(res.body.code).toBe('INVALID_REFRESH_TOKEN');
     });
 
-    it('an expired refresh token → 401', async () => {
-      const { session } = await createAndLogin(t.app, t.prisma, Role.MEMBER);
+    it('an expired staff refresh token (30 days) → 401', async () => {
+      const { session } = await createAndLogin(t.app, t.prisma, Role.TRAINER);
       t.clock!.advanceMs(31 * 24 * 60 * 60 * 1000);
       try {
         await http()

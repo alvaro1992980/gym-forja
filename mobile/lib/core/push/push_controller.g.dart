@@ -62,7 +62,7 @@ final class PushControllerProvider
   }
 }
 
-String _$pushControllerHash() => r'76132b83463a0fde456cc47dc348d500fc2df446';
+String _$pushControllerHash() => r'b8e06d9394028ffa9599b4d760bcd708523d9b11';
 
 /// Push notifications on the device (section 9.8):
 ///  - after login, a short explanation and then the system permission

@@ -15,9 +15,9 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../checkins/domain/checkin_models.dart';
 import '../../shared/labels.dart';
 import '../../shared/member_status_label.dart';
-import '../../shared/temporary_password_screen.dart';
 import '../data/members_repository.dart';
 import '../domain/member_models.dart';
+import 'activation_code_screen.dart';
 import 'members_providers.dart';
 
 /// Member detail (section 9.3 #4). The Entrenamiento and Entrenador tabs
@@ -401,28 +401,29 @@ class _ProfileTab extends ConsumerWidget {
 
   final MemberDetail member;
 
-  Future<void> _resetPassword(BuildContext context, WidgetRef ref) async {
+  /// [R-46] New phone or lost session: a new code; the current phone is
+  /// signed out only when the code is used [R-48].
+  Future<void> _newActivationCode(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     if (!await confirmDialog(
       context,
-      title: l10n.actionResetPassword,
-      message: l10n.resetPasswordConfirm,
+      title: l10n.actionActivationCode,
+      message: l10n.activationCodeConfirm,
     )) {
       return;
     }
     try {
-      final password = await ref
+      final code = await ref
           .read(membersRepositoryProvider)
-          .resetPassword(member.id);
-      invalidateMember(ref, member.id);
+          .newActivationCode(member.id);
       if (!context.mounted) return;
       await context.push(
-        '/admin/temporary-password',
-        extra: TemporaryPasswordArgs(
+        '/admin/activation-code',
+        extra: ActivationCodeArgs(
+          memberId: member.id,
           firstName: member.firstName,
           fullName: member.fullName,
-          phone: member.phone,
-          password: password,
+          code: code,
           doneLocation: '/admin/members/${member.id}',
         ),
       );
@@ -473,6 +474,17 @@ class _ProfileTab extends ConsumerWidget {
       children: [
         field(l10n.profileFirstName, m.fullName),
         field(l10n.profilePhone, m.phone),
+        ListTile(
+          key: const Key('memberDetail.activation'),
+          leading: Icon(
+            m.activatedAt == null ? Icons.phonelink_erase : Icons.phone_android,
+          ),
+          title: Text(
+            m.activatedAt == null
+                ? l10n.memberNotActivated
+                : l10n.memberActivatedAt(formatInstant(m.activatedAt!)),
+          ),
+        ),
         field(l10n.profileEmail, or(m.email)),
         field(
           l10n.profileBirthDate,
@@ -497,13 +509,15 @@ class _ProfileTab extends ConsumerWidget {
                 onPressed: () => context.push('/admin/members/${m.id}/edit'),
               ),
               const SizedBox(height: 8),
-              OutlinedButton.icon(
-                key: const Key('memberDetail.resetPassword'),
-                icon: const Icon(Icons.lock_reset),
-                label: Text(l10n.actionResetPassword),
-                onPressed: () => _resetPassword(context, ref),
-              ),
-              const SizedBox(height: 8),
+              if (m.isActive) ...[
+                OutlinedButton.icon(
+                  key: const Key('memberDetail.activationCode'),
+                  icon: const Icon(Icons.phonelink_lock),
+                  label: Text(l10n.actionActivationCode),
+                  onPressed: () => _newActivationCode(context, ref),
+                ),
+                const SizedBox(height: 8),
+              ],
               if (m.isActive)
                 OutlinedButton.icon(
                   key: const Key('memberDetail.deactivate'),

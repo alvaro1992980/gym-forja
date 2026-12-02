@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
 import { PricingModule } from '../pricing/pricing.module';
 import { UsersModule } from '../users/users.module';
 import { MembersService } from './members.service';
@@ -11,7 +12,7 @@ import { MembershipsCoreModule } from './memberships-core.module';
 import { PaymentsService } from './payments.service';
 
 @Module({
-  imports: [UsersModule, PricingModule, MembershipsCoreModule],
+  imports: [AuthModule, UsersModule, PricingModule, MembershipsCoreModule],
   controllers: [AdminMembersController, AdminPaymentsController, MyMembershipController],
   providers: [MembersService, PaymentsService],
 })

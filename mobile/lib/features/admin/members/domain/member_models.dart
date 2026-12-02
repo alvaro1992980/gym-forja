@@ -106,6 +106,9 @@ abstract class MemberDetail with _$MemberDetail {
     String? medicalNotes,
     required bool isActive,
     required bool mustChangePassword,
+
+    /// [R-46] Last sign-in with an activation code; null = not activated.
+    String? activatedAt,
     required String createdAt,
     required MembershipSummary membership,
     PersonRef? trainer,

@@ -11,6 +11,7 @@
 | D6 Check-in backend | ✅ | 2026-11-19 | Rotating kiosk QR tokens, `POST /checkins` with [R-17]–[R-23] and attempt logging, admin lists (check-ins, inside now, attempts), `/me/checkins`, Socket.IO `/realtime` with JWT handshake and `admins` room. |
 | D7 Check-in mobile | ✅ | 2026-11-19 | Kiosk QR screen (rotation, offline, wakelock/immersive/portrait, hidden admin exit), member home (membership card, scan button, monthly attendance calendar), scanner with permission flow, every result variant, admin live check-ins (Adentro ahora / Hoy) and a live "last check-ins" dashboard list over Socket.IO. Verified end to end on the emulator against the real backend. |
 | D8 Notifications & scheduler | ✅ | 2026-12-01 | `notifications` module (templates, inbox, devices, FCM sender with invalid-token cleanup, `PUSH_ENABLED`), hooks on check-in/renewal/tier change, `scheduler` (daily 08:00 expiry job with idempotency, nightly 23:59 no-op, admin run endpoint), mobile push (permission, token, banners, tap routing) and inbox with unread badge, `docs/FIREBASE_SETUP.md`. Real-device push and tap routing verified on Galaxy A51 + A37 with the owner's Firebase project (QA report 2026-12-01). |
+| D8.1 Member activation codes | ✅ | 2026-12-02 | Owner's change request: members sign in with a 4-character single-use code (15 min) instead of a password, one session per member (a new activation signs the old phone out at once), persistent member sessions, no new code for renewals. Backend `POST /auth/activate`, `POST /admin/members/:id/activation-code`, `sid` in access tokens; app: "Soy socio" code login, activation code screen with countdown/share, member detail status + new code. [R-46]–[R-49]. |
 | D9 Dashboard & reports | ⬜ | | |
 | D10 v1 hardening & Android release | ⬜ | | |
 | D11 Plans (PLUS) backend + builder | ⬜ | | |
@@ -179,6 +180,14 @@ none of them an acceptance criterion, are listed in `docs/QA_REPORT_2026-12-01.m
 count and stale screen data after a tap (#8, #9), and pushes to an open app on the A37 that were
 delayed until it went to the background (2 of 3 tries, #12). All fixed or documented the same
 day (report, "Fixes applied"); open: on-device recheck of #8/#13 and OPEN_QUESTIONS #11.
+
+## D8.1 — Member activation codes (change request, 2026-12-02)
+
+- [x] Rules [R-46]–[R-49] in PLAN 3.8; [R-41]/[R-44] amended for members; DECISIONS rows
+- [x] Backend: `ActivationCode` model + `User.activeSessionId/activatedAt` + `RefreshToken.sessionId` (migration `member_activation_codes`); `ActivationService` (issue, activate, global failure cap); `sid` claim checked in `JwtStrategy`; `SESSION_REPLACED` on refresh; member login/change-password refused; `MEMBER_REFRESH_TTL_DAYS=365`
+- [x] Backend tests: unit (generator, normalization, HMAC); e2e `activation.e2e-spec.ts` (single use, expiry, voiding, one session, no reuse cascade, race, persistence, renewal, throttles) and updated member/auth suites
+- [x] App: login tabs ("Soy socio" code / "Personal"), session-replaced message, activation code screen (countdown, copy, WhatsApp, new code), member detail status + "Código de activación", member logout confirmation; widget tests; integration tests updated
+- [ ] Real devices: create a member on the A37, activate on the A51, scan the kiosk, activate the same member on another phone → A51 signed out and its scan rejected
 
 ## Manual QA checklists
 

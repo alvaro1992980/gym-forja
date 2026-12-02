@@ -38,8 +38,8 @@ Dio dio(Ref ref) {
       storage: ref.watch(tokenStorageProvider),
       refresh: (token) => refreshTokens(bare, token),
       retry: dio.fetch,
-      onSessionExpired: () =>
-          ref.read(sessionControllerProvider.notifier).expire(),
+      onSessionExpired: (code) =>
+          ref.read(sessionControllerProvider.notifier).expire(code),
     ),
   );
   ref.onDispose(() {

@@ -6,6 +6,7 @@ import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/domain/current_user.dart';
 import '../network/api_exception.dart';
 import '../push/push_token.dart';
+import 'auth_tokens.dart';
 import 'token_storage.dart';
 
 part 'session_controller.g.dart';
@@ -28,7 +29,11 @@ final class SessionRestoreFailed extends SessionState {
 }
 
 final class SessionSignedOut extends SessionState {
-  const SessionSignedOut();
+  const SessionSignedOut([this.reason]);
+
+  /// Server error code that ended the session, e.g. `SESSION_REPLACED`
+  /// when the member activated another phone [R-48].
+  final String? reason;
 }
 
 final class SessionSignedIn extends SessionState {
@@ -61,7 +66,8 @@ class SessionController extends _$SessionController {
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
         await _storage.clear();
-        state = const SessionSignedOut();
+        // Keep the reason set by expire() during this request.
+        if (state is! SessionSignedOut) state = const SessionSignedOut();
       } else {
         state = SessionRestoreFailed(e);
       }
@@ -69,8 +75,15 @@ class SessionController extends _$SessionController {
   }
 
   /// Throws [ApiException] (e.g. `INVALID_CREDENTIALS`) for the login form.
-  Future<void> signIn({required String phone, required String password}) async {
-    final tokens = await _repo.login(phone: phone, password: password);
+  Future<void> signIn({required String phone, required String password}) =>
+      _start(_repo.login(phone: phone, password: password));
+
+  /// [R-47] Member sign-in with an activation code. Throws [ApiException]
+  /// (e.g. `INVALID_ACTIVATION_CODE`) for the form.
+  Future<void> activate(String code) => _start(_repo.activate(code));
+
+  Future<void> _start(Future<AuthTokens> signingIn) async {
+    final tokens = await signingIn;
     await _storage.save(tokens);
     try {
       state = SessionSignedIn(await _repo.me());
@@ -111,7 +124,7 @@ class SessionController extends _$SessionController {
 
   /// Called by the HTTP client after the server rejected the refresh token.
   /// The tokens are already cleared.
-  void expire() {
-    if (state is! SessionSignedOut) state = const SessionSignedOut();
+  void expire([String? reason]) {
+    if (state is! SessionSignedOut) state = SessionSignedOut(reason);
   }
 }

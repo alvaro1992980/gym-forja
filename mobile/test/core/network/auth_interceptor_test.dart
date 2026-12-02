@@ -81,7 +81,7 @@ void main() {
         storage: storage,
         refresh: (t) => refresh(t),
         retry: dio.fetch,
-        onSessionExpired: () => expiredCalls++,
+        onSessionExpired: (_) => expiredCalls++,
       ),
     );
   });

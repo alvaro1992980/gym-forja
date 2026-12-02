@@ -15,9 +15,11 @@ import { ErrorCode } from '../../common/errors/error-codes';
 import { mapUserUniqueViolation } from '../../common/errors/prisma-errors';
 import { Paginated, paginated, skipTake } from '../../common/pagination/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ActivationService } from '../auth/activation.service';
 import { PricingService } from '../pricing/pricing.service';
 import { UsersService } from '../users/users.service';
 import {
+  ActivationCodeDto,
   CreatedMemberDto,
   CreateMemberDto,
   ListMembersQueryDto,
@@ -25,7 +27,6 @@ import {
   MemberListItemDto,
   NewMemberPreviewQueryDto,
   PaymentPreviewDto,
-  TemporaryPasswordDto,
   UpdateMemberDto,
 } from './dto';
 import { PAYMENT_INCLUDE, personRef, toPaymentDto } from './mappers';
@@ -44,6 +45,7 @@ export class MembersService {
     private readonly users: UsersService,
     private readonly memberships: MembershipsService,
     private readonly pricing: PricingService,
+    private readonly activation: ActivationService,
   ) {}
 
   /** [R-05] start date, mapped to an API error. */
@@ -87,8 +89,10 @@ export class MembersService {
     }
     await this.users.assertPhoneAndEmailFree(dto.phone, dto.email);
 
-    const { userId, temporaryPassword } = await this.prisma.$transaction(async (tx) => {
-      const { user, temporaryPassword } = await this.users.createWithTemporaryPassword(
+    const { userId, code } = await this.prisma.$transaction(async (tx) => {
+      // [R-47] Members never use the generated password (login is refused for them); it only
+      // fills the column. They sign in with the activation code [R-46].
+      const { user } = await this.users.createWithTemporaryPassword(
         {
           role: Role.MEMBER,
           firstName: dto.firstName,
@@ -122,9 +126,13 @@ export class MembersService {
           paidAt: now,
         },
       });
-      return { userId: user.id, temporaryPassword };
+      return { userId: user.id, code: await this.activation.issueFor(user.id, adminId, tx) };
     });
-    return { ...(await this.detail(userId)), temporaryPassword };
+    return {
+      ...(await this.detail(userId)),
+      activationCode: code.code,
+      activationCodeExpiresAt: code.expiresAt,
+    };
   }
 
   /** GET /admin/members with filters, sorting and pagination (section 8.2). */
@@ -263,6 +271,7 @@ export class MembersService {
       medicalNotes: user.medicalNotes,
       isActive: user.isActive,
       mustChangePassword: user.mustChangePassword,
+      activatedAt: user.activatedAt,
       createdAt: user.createdAt,
       membership: toMembershipSummary(membership, today),
       trainer: trainer ? personRef(trainer) : null,
@@ -312,10 +321,14 @@ export class MembersService {
     return this.detail(id);
   }
 
-  /** [R-44] */
-  async resetPassword(id: string): Promise<TemporaryPasswordDto> {
-    await this.requireMember(id);
-    const { temporaryPassword } = await this.users.resetPassword(id);
-    return { temporaryPassword };
+  /**
+   * [R-46] POST /admin/members/:id/activation-code: new phone or lost session (replaces the
+   * member password reset of [R-44]). The current phone keeps working until the code is used.
+   */
+  async newActivationCode(id: string, adminId: string): Promise<ActivationCodeDto> {
+    const user = await this.requireMember(id);
+    if (!user.isActive) throw new AppException(HttpStatus.CONFLICT, ErrorCode.ACCOUNT_INACTIVE);
+    const { code, expiresAt } = await this.activation.issueFor(id, adminId);
+    return { activationCode: code, activationCodeExpiresAt: expiresAt };
   }
 }

@@ -108,20 +108,4 @@ export class UsersService {
     if (user.isActive) return user;
     return this.prisma.user.update({ where: { id: userId }, data: { isActive: true } });
   }
-
-  /** [R-44] New temporary password, mustChangePassword = true, all sessions revoked. */
-  async resetPassword(userId: string): Promise<CreatedUser> {
-    const temporaryPassword = generateTemporaryPassword();
-    const passwordHash = await hashPassword(temporaryPassword);
-    return this.prisma.$transaction(async (tx) => {
-      const exists = await tx.user.findUnique({ where: { id: userId }, select: { id: true } });
-      if (!exists) throw new AppException(HttpStatus.NOT_FOUND, ErrorCode.NOT_FOUND);
-      const user = await tx.user.update({
-        where: { id: userId },
-        data: { passwordHash, mustChangePassword: true },
-      });
-      await this.tokens.revokeAllForUser(userId, tx);
-      return { user, temporaryPassword };
-    });
-  }
 }

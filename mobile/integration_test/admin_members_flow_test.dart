@@ -75,7 +75,7 @@ Future<void> go(String location) async {
   await t.pumpAndSettle();
 }
 
-/// New member through the stepper; returns the temporary password.
+/// New member through the stepper; returns the activation code [R-46].
 Future<String> createMember(String firstName, String lastName) async {
   await go('/admin/members');
   await tapKey('members.new');
@@ -87,13 +87,13 @@ Future<String> createMember(String firstName, String lastName) async {
   await waitFor(find.byKey(const Key('preview.period')));
   await tapKey('newMember.next');
   await tapKey('newMember.confirm');
-  await waitFor(find.byKey(const Key('tempPassword.value')));
-  final password = t
-      .widget<SelectableText>(find.byKey(const Key('tempPassword.value')))
+  await waitFor(find.byKey(const Key('activation.code')));
+  final code = t
+      .widget<SelectableText>(find.byKey(const Key('activation.code')))
       .data!;
-  await tapKey('tempPassword.done');
+  await tapKey('activation.done');
   await waitFor(find.byKey(const Key('memberDetail.endDate')));
-  return password;
+  return code;
 }
 
 Future<void> openTab(String label) async {
@@ -155,8 +155,8 @@ void main() {
 
     // --- Member A: create, renew early, upgrade, downgrade, void.
     final lastA = 'Activo$run';
-    final password = await createMember('QA', lastA);
-    expect(password, hasLength(8));
+    final code = await createMember('QA', lastA);
+    expect(code, matches(RegExp(r'^[A-HJKMNP-Z2-9]{4}$')));
     final endA = displayDate(textOf('memberDetail.endDate'));
 
     // [R-07] Renewing while active starts the day after endDate.
@@ -185,7 +185,7 @@ void main() {
     await waitFor(find.text(formatDate(endA)));
     expect(textOf('memberDetail.endDate'), formatDate(endA));
 
-    // --- Member B: expired → renew late, reset password, deactivate.
+    // --- Member B: expired → renew late, new activation code, deactivate.
     final lastB = 'Vencido$run';
     await createMember('QA', lastB);
     // Voiding the only payment leaves it expired (endDate = start − 1).
@@ -196,12 +196,13 @@ void main() {
     final lateStart = await renew();
     expect(lateStart, todayDate);
 
-    // [R-44] Reset password.
+    // [R-46] New activation code (new phone).
     await openTab(l10n.memberTabProfile);
-    await tapKey('memberDetail.resetPassword');
+    await tapKey('memberDetail.activationCode');
     await tapKey('dialog.confirm');
-    await waitFor(find.byKey(const Key('tempPassword.value')));
-    await tapKey('tempPassword.done');
+    await waitFor(find.byKey(const Key('activation.code')));
+    await tapKey('activation.done');
+    await openTab(l10n.memberTabProfile);
 
     // [R-43] Deactivate (back on the Profile tab).
     await tapKey('memberDetail.deactivate');

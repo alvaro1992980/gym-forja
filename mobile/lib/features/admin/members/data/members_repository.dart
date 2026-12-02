@@ -12,6 +12,19 @@ part 'members_repository.g.dart';
 
 /// Admin member, payment and tier endpoints (docs/PLAN.md 8.2/8.3). Every
 /// method throws [ApiException] on failure.
+/// [R-46] A member's single-use code, shown once to the admin.
+class ActivationCode {
+  const ActivationCode({required this.code, required this.expiresAt});
+
+  factory ActivationCode.fromJson(Map<String, dynamic> json) => ActivationCode(
+    code: json['activationCode'] as String,
+    expiresAt: DateTime.parse(json['activationCodeExpiresAt'] as String),
+  );
+
+  final String code;
+  final DateTime expiresAt;
+}
+
 class MembersRepository {
   MembersRepository(this._dio);
 
@@ -63,31 +76,30 @@ class MembersRepository {
   });
 
   /// Returns the member and the temporary password (shown once [R-41]).
-  Future<(MemberDetail, String)> create(NewMemberInput input) => apiCall(
-    () async {
-      final res = await _dio.post<Map<String, dynamic>>(
-        '/admin/members',
-        data: {
-          'firstName': input.firstName,
-          'lastName': input.lastName,
-          'phone': input.phone,
-          'email': ?input.email,
-          'birthDate': ?input.birthDate,
-          'gender': ?input.gender,
-          'emergencyContact': ?input.emergencyContact,
-          'medicalNotes': ?input.medicalNotes,
-          'tier': input.tier.api,
-          'months': input.months,
-          'startDate': ?input.startDate,
-          'amount': Money.toApi(input.amountCents),
-          'method': input.method.api,
-          'note': ?input.note,
-        },
-      );
-      final json = res.data!;
-      return (MemberDetail.fromJson(json), json['temporaryPassword'] as String);
-    },
-  );
+  Future<(MemberDetail, ActivationCode)> create(NewMemberInput input) =>
+      apiCall(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '/admin/members',
+          data: {
+            'firstName': input.firstName,
+            'lastName': input.lastName,
+            'phone': input.phone,
+            'email': ?input.email,
+            'birthDate': ?input.birthDate,
+            'gender': ?input.gender,
+            'emergencyContact': ?input.emergencyContact,
+            'medicalNotes': ?input.medicalNotes,
+            'tier': input.tier.api,
+            'months': input.months,
+            'startDate': ?input.startDate,
+            'amount': Money.toApi(input.amountCents),
+            'method': input.method.api,
+            'note': ?input.note,
+          },
+        );
+        final json = res.data!;
+        return (MemberDetail.fromJson(json), ActivationCode.fromJson(json));
+      });
 
   Future<MemberDetail> update(String id, MemberProfileInput input) =>
       apiCall(() async {
@@ -106,12 +118,13 @@ class MembersRepository {
         return MemberDetail.fromJson(res.data!);
       });
 
-  /// [R-44] New temporary password; the member's sessions are revoked.
-  Future<String> resetPassword(String id) => apiCall(() async {
+  /// [R-46] New activation code. The member's current phone keeps working
+  /// until the code is used on another one [R-48].
+  Future<ActivationCode> newActivationCode(String id) => apiCall(() async {
     final res = await _dio.post<Map<String, dynamic>>(
-      '/admin/members/$id/reset-password',
+      '/admin/members/$id/activation-code',
     );
-    return res.data!['temporaryPassword'] as String;
+    return ActivationCode.fromJson(res.data!);
   });
 
   Future<PaymentPreview> previewRenewal(

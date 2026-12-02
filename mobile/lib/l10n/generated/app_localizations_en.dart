@@ -55,6 +55,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginSubmit => 'Sign in';
 
   @override
+  String get loginModeMember => 'Member';
+
+  @override
+  String get loginModeStaff => 'Staff';
+
+  @override
+  String get loginCodeSubtitle =>
+      'Enter the code the front desk gave you. You only need it once.';
+
+  @override
+  String get loginStaffSubtitle => 'Admins, trainers and kiosk.';
+
+  @override
+  String get loginCodeLabel => 'Activation code';
+
+  @override
+  String get loginCodeInvalid => 'The code has 4 letters or digits.';
+
+  @override
+  String get loginUseCodeHint =>
+      'Members sign in with the code from the front desk.';
+
+  @override
+  String get loginSessionReplaced =>
+      'Your account was opened on another phone. Ask the front desk for a new code to use it here.';
+
+  @override
   String get changePasswordTitle => 'Change password';
 
   @override
@@ -213,6 +240,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorInvalidCredentials => 'Wrong phone or password.';
+
+  @override
+  String get errorInvalidActivationCode =>
+      'The code is not valid or has expired. Ask the front desk for a new one.';
 
   @override
   String get errorPasswordChangeRequired =>
@@ -506,17 +537,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionEdit => 'Edit profile';
 
   @override
-  String get actionResetPassword => 'Reset password';
+  String get actionActivationCode => 'Activation code';
+
+  @override
+  String get activationCodeConfirm =>
+      'A new code will be created to open the account on a phone. When it is used, the current phone is signed out. Continue?';
+
+  @override
+  String memberActivatedAt(String date) {
+    return 'App activated on $date';
+  }
+
+  @override
+  String get memberNotActivated => 'App not activated';
 
   @override
   String get actionDeactivate => 'Deactivate';
 
   @override
   String get actionReactivate => 'Reactivate';
-
-  @override
-  String get resetPasswordConfirm =>
-      'A new temporary password will be created and all their sessions will be closed. Continue?';
 
   @override
   String get deactivateConfirm =>
@@ -707,6 +746,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String tempPasswordShareText(String name, String phone, String password) {
     return 'Hi $name, you can now sign in to the gym app.\nUser: $phone\nTemporary password: $password\nYou\'ll be asked to change it when you sign in.';
   }
+
+  @override
+  String get activationTitle => 'Activation code';
+
+  @override
+  String activationCreated(String name) {
+    return 'Account ready: $name';
+  }
+
+  @override
+  String get activationHowTo =>
+      'The member installs the app, chooses “Member” and types this code. It works only once.';
+
+  @override
+  String activationExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String get activationExpired => 'The code has expired. Create another one.';
+
+  @override
+  String get activationNew => 'Create another code';
+
+  @override
+  String get activationCopied => 'Code copied.';
+
+  @override
+  String activationShareText(String name, String code) {
+    return 'Hi $name, you can now use the gym app.\nOpen the app, choose “Member” and type the code: $code\nIt expires in 15 minutes and works only once.';
+  }
+
+  @override
+  String get memberLogoutConfirm =>
+      'To sign in again you will need a new code from the front desk. Sign out?';
 
   @override
   String get morePricing => 'Prices';

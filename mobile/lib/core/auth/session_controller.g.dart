@@ -47,7 +47,7 @@ final class SessionControllerProvider
   }
 }
 
-String _$sessionControllerHash() => r'42c8acc3feb074e4ba53593775eafd93c9fec312';
+String _$sessionControllerHash() => r'965b2dc76f3bfca4986d2883b3fae5f58d4a91b0';
 
 /// Owns the session: restores it at launch, signs in and out, and is told by
 /// the HTTP client when the refresh token is rejected.

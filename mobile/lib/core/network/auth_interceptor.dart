@@ -33,7 +33,7 @@ class AuthInterceptor extends Interceptor {
   final TokenStorage _storage;
   final Future<AuthTokens> Function(String refreshToken) _refresh;
   final Future<Response<dynamic>> Function(RequestOptions options) _retry;
-  final void Function() _onSessionExpired;
+  final void Function(String? code) _onSessionExpired;
 
   Future<AuthTokens?>? _refreshing;
 
@@ -114,7 +114,8 @@ class AuthInterceptor extends Interceptor {
       final status = e.response?.statusCode;
       if (status != null && status >= 400 && status < 500) {
         await _storage.clear();
-        _onSessionExpired();
+        final body = e.response?.data;
+        _onSessionExpired(body is Map ? body['code'] as String? : null);
         return null;
       }
       rethrow;

@@ -8,6 +8,7 @@ import '../../../../core/models/enums.dart';
 import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_view.dart';
+import '../../../../core/widgets/dialogs.dart';
 import '../../../../core/widgets/tier_badge.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/current_user.dart';
@@ -35,8 +36,17 @@ class MemberHomeScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.logout,
             icon: const Icon(Icons.logout),
-            onPressed: () =>
-                ref.read(sessionControllerProvider.notifier).signOut(),
+            // [R-47] Coming back needs a new code from the front desk.
+            onPressed: () async {
+              if (await confirmDialog(
+                context,
+                message: l10n.memberLogoutConfirm,
+                confirmLabel: l10n.logout,
+                destructive: true,
+              )) {
+                await ref.read(sessionControllerProvider.notifier).signOut();
+              }
+            },
           ),
         ],
       ),

@@ -82,7 +82,7 @@ void main() {
     await tapKey('kioskExit.confirm');
 
     // --- Member: scan the QR the kiosk showed → success (R-17) ---
-    await uiLogin(anaPhone, userPassword);
+    await uiActivate(api.memberCodes[anaPhone]!);
     await waitFor(find.byKey(const Key('member.card')));
     await tapKey('member.scan');
     await waitFor(find.text(l10n.scannerHint));
@@ -117,8 +117,8 @@ void main() {
 
     // --- Expired member → red screen, admin gets a denial (R-20) ---
     await tapKey('result.action');
-    await tapOn(find.byTooltip(l10n.logout));
-    await uiLogin(evaPhone, userPassword);
+    await uiMemberLogout();
+    await uiActivate(api.memberCodes[evaPhone]!);
     await waitFor(find.text(l10n.membershipExpired));
     await tapKey('member.scan');
     await waitFor(find.text(l10n.scannerHint));
@@ -142,7 +142,7 @@ void main() {
 
     // --- Admin: live screen (9.3 #7) ---
     await tapOn(find.text(l10n.checkinGoHome));
-    await tapOn(find.byTooltip(l10n.logout));
+    await uiMemberLogout();
     await uiLogin(adminPhone, adminPassword);
     await tapKey('nav.checkins');
     await waitFor(find.textContaining('Ana QA'));
@@ -152,7 +152,7 @@ void main() {
     expect(find.textContaining(l10n.checkinsDenied), findsWidgets);
 
     // A new check-in shows up live within 2 s.
-    final luis = await api.login(luisPhone, userPassword);
+    final luis = await api.memberToken(luisPhone);
     final sentAt = DateTime.now();
     await api.checkIn(luis, await api.qrToken(kioskApi));
     await waitFor(find.textContaining('Luis QA'), seconds: 2);

@@ -15,6 +15,15 @@ export class LoginDto {
   password: string;
 }
 
+/** [R-47] POST /auth/activate. Spaces, dashes and lowercase are accepted. */
+export class ActivateDto {
+  @ApiProperty({ example: 'K7MP', description: '[R-46] Code given by the gym' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(20)
+  code: string;
+}
+
 export class RefreshDto {
   @ApiProperty()
   @IsString()

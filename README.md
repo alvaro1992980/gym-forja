@@ -137,7 +137,7 @@ UI text lives in `lib/l10n/app_es.arb` (default) and `app_en.arb`; never hard-co
 
 `mobile/integration_test/` drives the real app against a running backend: it logs in as the
 seeded admin (who must still have to change the password), creates members, renews, changes tier,
-voids, resets a password, deactivates, filters the list and creates staff. Run it against a
+voids, generates a new activation code, deactivates, filters the list and creates staff. Run it against a
 throwaway database, never the dev one. For example, with the backend started on `gym_test`:
 
 ```bash

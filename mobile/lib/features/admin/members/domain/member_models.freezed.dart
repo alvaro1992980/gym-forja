@@ -1204,7 +1204,8 @@ as int,
 /// @nodoc
 mixin _$MemberDetail {
 
- String get id; String get firstName; String get lastName; String get phone; String? get email; String? get birthDate; String? get gender; String? get emergencyContact; String? get medicalNotes; bool get isActive; bool get mustChangePassword; String get createdAt; MembershipSummary get membership; PersonRef? get trainer; List<CheckinRef> get recentCheckins; List<Payment> get payments;
+ String get id; String get firstName; String get lastName; String get phone; String? get email; String? get birthDate; String? get gender; String? get emergencyContact; String? get medicalNotes; bool get isActive; bool get mustChangePassword;/// [R-46] Last sign-in with an activation code; null = not activated.
+ String? get activatedAt; String get createdAt; MembershipSummary get membership; PersonRef? get trainer; List<CheckinRef> get recentCheckins; List<Payment> get payments;
 /// Create a copy of MemberDetail
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1218,20 +1219,20 @@ $MemberDetailCopyWith<MemberDetail> get copyWith => _$MemberDetailCopyWithImpl<M
 @override
 bool operator ==(Object other) {
   final _this = this as MemberDetail;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MemberDetail&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.emergencyContact, _this.emergencyContact) || other.emergencyContact == _this.emergencyContact)&&(identical(other.medicalNotes, _this.medicalNotes) || other.medicalNotes == _this.medicalNotes)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive)&&(identical(other.mustChangePassword, _this.mustChangePassword) || other.mustChangePassword == _this.mustChangePassword)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.membership, _this.membership) || other.membership == _this.membership)&&(identical(other.trainer, _this.trainer) || other.trainer == _this.trainer)&&const DeepCollectionEquality().equals(other.recentCheckins, _this.recentCheckins)&&const DeepCollectionEquality().equals(other.payments, _this.payments));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MemberDetail&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.birthDate, _this.birthDate) || other.birthDate == _this.birthDate)&&(identical(other.gender, _this.gender) || other.gender == _this.gender)&&(identical(other.emergencyContact, _this.emergencyContact) || other.emergencyContact == _this.emergencyContact)&&(identical(other.medicalNotes, _this.medicalNotes) || other.medicalNotes == _this.medicalNotes)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive)&&(identical(other.mustChangePassword, _this.mustChangePassword) || other.mustChangePassword == _this.mustChangePassword)&&(identical(other.activatedAt, _this.activatedAt) || other.activatedAt == _this.activatedAt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.membership, _this.membership) || other.membership == _this.membership)&&(identical(other.trainer, _this.trainer) || other.trainer == _this.trainer)&&const DeepCollectionEquality().equals(other.recentCheckins, _this.recentCheckins)&&const DeepCollectionEquality().equals(other.payments, _this.payments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MemberDetail;
-  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.phone,_this.email,_this.birthDate,_this.gender,_this.emergencyContact,_this.medicalNotes,_this.isActive,_this.mustChangePassword,_this.createdAt,_this.membership,_this.trainer,const DeepCollectionEquality().hash(_this.recentCheckins),const DeepCollectionEquality().hash(_this.payments));
+  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.phone,_this.email,_this.birthDate,_this.gender,_this.emergencyContact,_this.medicalNotes,_this.isActive,_this.mustChangePassword,_this.activatedAt,_this.createdAt,_this.membership,_this.trainer,const DeepCollectionEquality().hash(_this.recentCheckins),const DeepCollectionEquality().hash(_this.payments));
 }
 
 @override
 String toString() {
   final _this = this as MemberDetail;
-  return 'MemberDetail(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, phone: ${_this.phone}, email: ${_this.email}, birthDate: ${_this.birthDate}, gender: ${_this.gender}, emergencyContact: ${_this.emergencyContact}, medicalNotes: ${_this.medicalNotes}, isActive: ${_this.isActive}, mustChangePassword: ${_this.mustChangePassword}, createdAt: ${_this.createdAt}, membership: ${_this.membership}, trainer: ${_this.trainer}, recentCheckins: ${_this.recentCheckins}, payments: ${_this.payments})';
+  return 'MemberDetail(id: ${_this.id}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, phone: ${_this.phone}, email: ${_this.email}, birthDate: ${_this.birthDate}, gender: ${_this.gender}, emergencyContact: ${_this.emergencyContact}, medicalNotes: ${_this.medicalNotes}, isActive: ${_this.isActive}, mustChangePassword: ${_this.mustChangePassword}, activatedAt: ${_this.activatedAt}, createdAt: ${_this.createdAt}, membership: ${_this.membership}, trainer: ${_this.trainer}, recentCheckins: ${_this.recentCheckins}, payments: ${_this.payments})';
 }
 
 
@@ -1242,7 +1243,7 @@ abstract mixin class $MemberDetailCopyWith<$Res>  {
   factory $MemberDetailCopyWith(MemberDetail value, $Res Function(MemberDetail) _then) = _$MemberDetailCopyWithImpl;
 @useResult
 $Res call({
- String id, String firstName, String lastName, String phone, String? email, String? birthDate, String? gender, String? emergencyContact, String? medicalNotes, bool isActive, bool mustChangePassword, String createdAt, MembershipSummary membership, PersonRef? trainer, List<CheckinRef> recentCheckins, List<Payment> payments
+ String id, String firstName, String lastName, String phone, String? email, String? birthDate, String? gender, String? emergencyContact, String? medicalNotes, bool isActive, bool mustChangePassword, String? activatedAt, String createdAt, MembershipSummary membership, PersonRef? trainer, List<CheckinRef> recentCheckins, List<Payment> payments
 });
 
 
@@ -1259,7 +1260,7 @@ class _$MemberDetailCopyWithImpl<$Res>
 
 /// Create a copy of MemberDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? phone = null,Object? email = freezed,Object? birthDate = freezed,Object? gender = freezed,Object? emergencyContact = freezed,Object? medicalNotes = freezed,Object? isActive = null,Object? mustChangePassword = null,Object? createdAt = null,Object? membership = null,Object? trainer = freezed,Object? recentCheckins = null,Object? payments = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? phone = null,Object? email = freezed,Object? birthDate = freezed,Object? gender = freezed,Object? emergencyContact = freezed,Object? medicalNotes = freezed,Object? isActive = null,Object? mustChangePassword = null,Object? activatedAt = freezed,Object? createdAt = null,Object? membership = null,Object? trainer = freezed,Object? recentCheckins = null,Object? payments = null,}) {
   return _then(MemberDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -1272,7 +1273,8 @@ as String?,emergencyContact: freezed == emergencyContact ? _self.emergencyContac
 as String?,medicalNotes: freezed == medicalNotes ? _self.medicalNotes : medicalNotes // ignore: cast_nullable_to_non_nullable
 as String?,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
 as bool,mustChangePassword: null == mustChangePassword ? _self.mustChangePassword : mustChangePassword // ignore: cast_nullable_to_non_nullable
-as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as bool,activatedAt: freezed == activatedAt ? _self.activatedAt : activatedAt // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,membership: null == membership ? _self.membership : membership // ignore: cast_nullable_to_non_nullable
 as MembershipSummary,trainer: freezed == trainer ? _self.trainer : trainer // ignore: cast_nullable_to_non_nullable
 as PersonRef?,recentCheckins: null == recentCheckins ? _self.recentCheckins : recentCheckins // ignore: cast_nullable_to_non_nullable
@@ -1383,10 +1385,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String phone,  String? email,  String? birthDate,  String? gender,  String? emergencyContact,  String? medicalNotes,  bool isActive,  bool mustChangePassword,  String createdAt,  MembershipSummary membership,  PersonRef? trainer,  List<CheckinRef> recentCheckins,  List<Payment> payments)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String phone,  String? email,  String? birthDate,  String? gender,  String? emergencyContact,  String? medicalNotes,  bool isActive,  bool mustChangePassword,  String? activatedAt,  String createdAt,  MembershipSummary membership,  PersonRef? trainer,  List<CheckinRef> recentCheckins,  List<Payment> payments)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MemberDetail() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,_that.birthDate,_that.gender,_that.emergencyContact,_that.medicalNotes,_that.isActive,_that.mustChangePassword,_that.createdAt,_that.membership,_that.trainer,_that.recentCheckins,_that.payments);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,_that.birthDate,_that.gender,_that.emergencyContact,_that.medicalNotes,_that.isActive,_that.mustChangePassword,_that.activatedAt,_that.createdAt,_that.membership,_that.trainer,_that.recentCheckins,_that.payments);case _:
   return orElse();
 
 }
@@ -1404,10 +1406,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String phone,  String? email,  String? birthDate,  String? gender,  String? emergencyContact,  String? medicalNotes,  bool isActive,  bool mustChangePassword,  String createdAt,  MembershipSummary membership,  PersonRef? trainer,  List<CheckinRef> recentCheckins,  List<Payment> payments)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String phone,  String? email,  String? birthDate,  String? gender,  String? emergencyContact,  String? medicalNotes,  bool isActive,  bool mustChangePassword,  String? activatedAt,  String createdAt,  MembershipSummary membership,  PersonRef? trainer,  List<CheckinRef> recentCheckins,  List<Payment> payments)  $default,) {final _that = this;
 switch (_that) {
 case _MemberDetail():
-return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,_that.birthDate,_that.gender,_that.emergencyContact,_that.medicalNotes,_that.isActive,_that.mustChangePassword,_that.createdAt,_that.membership,_that.trainer,_that.recentCheckins,_that.payments);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,_that.birthDate,_that.gender,_that.emergencyContact,_that.medicalNotes,_that.isActive,_that.mustChangePassword,_that.activatedAt,_that.createdAt,_that.membership,_that.trainer,_that.recentCheckins,_that.payments);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1424,10 +1426,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  String phone,  String? email,  String? birthDate,  String? gender,  String? emergencyContact,  String? medicalNotes,  bool isActive,  bool mustChangePassword,  String createdAt,  MembershipSummary membership,  PersonRef? trainer,  List<CheckinRef> recentCheckins,  List<Payment> payments)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  String phone,  String? email,  String? birthDate,  String? gender,  String? emergencyContact,  String? medicalNotes,  bool isActive,  bool mustChangePassword,  String? activatedAt,  String createdAt,  MembershipSummary membership,  PersonRef? trainer,  List<CheckinRef> recentCheckins,  List<Payment> payments)?  $default,) {final _that = this;
 switch (_that) {
 case _MemberDetail() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,_that.birthDate,_that.gender,_that.emergencyContact,_that.medicalNotes,_that.isActive,_that.mustChangePassword,_that.createdAt,_that.membership,_that.trainer,_that.recentCheckins,_that.payments);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,_that.birthDate,_that.gender,_that.emergencyContact,_that.medicalNotes,_that.isActive,_that.mustChangePassword,_that.activatedAt,_that.createdAt,_that.membership,_that.trainer,_that.recentCheckins,_that.payments);case _:
   return null;
 
 }
@@ -1439,7 +1441,7 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.phone,_that.email,
 @JsonSerializable()
 
 class _MemberDetail extends MemberDetail {
-  const _MemberDetail({required this.id, required this.firstName, required this.lastName, required this.phone, this.email, this.birthDate, this.gender, this.emergencyContact, this.medicalNotes, required this.isActive, required this.mustChangePassword, required this.createdAt, required this.membership, this.trainer,  List<CheckinRef> recentCheckins = const <CheckinRef>[],  List<Payment> payments = const <Payment>[]}): _recentCheckins = recentCheckins,_payments = payments,super._();
+  const _MemberDetail({required this.id, required this.firstName, required this.lastName, required this.phone, this.email, this.birthDate, this.gender, this.emergencyContact, this.medicalNotes, required this.isActive, required this.mustChangePassword, this.activatedAt, required this.createdAt, required this.membership, this.trainer,  List<CheckinRef> recentCheckins = const <CheckinRef>[],  List<Payment> payments = const <Payment>[]}): _recentCheckins = recentCheckins,_payments = payments,super._();
   factory _MemberDetail.fromJson(Map<String, dynamic> json) => _$MemberDetailFromJson(json);
 
 @override final  String id;
@@ -1453,6 +1455,8 @@ class _MemberDetail extends MemberDetail {
 @override final  String? medicalNotes;
 @override final  bool isActive;
 @override final  bool mustChangePassword;
+/// [R-46] Last sign-in with an activation code; null = not activated.
+@override final  String? activatedAt;
 @override final  String createdAt;
 @override final  MembershipSummary membership;
 @override final  PersonRef? trainer;
@@ -1484,18 +1488,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MemberDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.emergencyContact, emergencyContact) || other.emergencyContact == emergencyContact)&&(identical(other.medicalNotes, medicalNotes) || other.medicalNotes == medicalNotes)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.mustChangePassword, mustChangePassword) || other.mustChangePassword == mustChangePassword)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.trainer, trainer) || other.trainer == trainer)&&const DeepCollectionEquality().equals(other.recentCheckins, _recentCheckins)&&const DeepCollectionEquality().equals(other.payments, _payments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MemberDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.email, email) || other.email == email)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.emergencyContact, emergencyContact) || other.emergencyContact == emergencyContact)&&(identical(other.medicalNotes, medicalNotes) || other.medicalNotes == medicalNotes)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.mustChangePassword, mustChangePassword) || other.mustChangePassword == mustChangePassword)&&(identical(other.activatedAt, activatedAt) || other.activatedAt == activatedAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.membership, membership) || other.membership == membership)&&(identical(other.trainer, trainer) || other.trainer == trainer)&&const DeepCollectionEquality().equals(other.recentCheckins, _recentCheckins)&&const DeepCollectionEquality().equals(other.payments, _payments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,firstName,lastName,phone,email,birthDate,gender,emergencyContact,medicalNotes,isActive,mustChangePassword,createdAt,membership,trainer,const DeepCollectionEquality().hash(_recentCheckins),const DeepCollectionEquality().hash(_payments));
+    return Object.hash(runtimeType,id,firstName,lastName,phone,email,birthDate,gender,emergencyContact,medicalNotes,isActive,mustChangePassword,activatedAt,createdAt,membership,trainer,const DeepCollectionEquality().hash(_recentCheckins),const DeepCollectionEquality().hash(_payments));
 }
 
 @override
 String toString() {
-    return 'MemberDetail(id: $id, firstName: $firstName, lastName: $lastName, phone: $phone, email: $email, birthDate: $birthDate, gender: $gender, emergencyContact: $emergencyContact, medicalNotes: $medicalNotes, isActive: $isActive, mustChangePassword: $mustChangePassword, createdAt: $createdAt, membership: $membership, trainer: $trainer, recentCheckins: $recentCheckins, payments: $payments)';
+    return 'MemberDetail(id: $id, firstName: $firstName, lastName: $lastName, phone: $phone, email: $email, birthDate: $birthDate, gender: $gender, emergencyContact: $emergencyContact, medicalNotes: $medicalNotes, isActive: $isActive, mustChangePassword: $mustChangePassword, activatedAt: $activatedAt, createdAt: $createdAt, membership: $membership, trainer: $trainer, recentCheckins: $recentCheckins, payments: $payments)';
 }
 
 
@@ -1506,7 +1510,7 @@ abstract mixin class _$MemberDetailCopyWith<$Res> implements $MemberDetailCopyWi
   factory _$MemberDetailCopyWith(_MemberDetail value, $Res Function(_MemberDetail) _then) = __$MemberDetailCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String firstName, String lastName, String phone, String? email, String? birthDate, String? gender, String? emergencyContact, String? medicalNotes, bool isActive, bool mustChangePassword, String createdAt, MembershipSummary membership, PersonRef? trainer, List<CheckinRef> recentCheckins, List<Payment> payments
+ String id, String firstName, String lastName, String phone, String? email, String? birthDate, String? gender, String? emergencyContact, String? medicalNotes, bool isActive, bool mustChangePassword, String? activatedAt, String createdAt, MembershipSummary membership, PersonRef? trainer, List<CheckinRef> recentCheckins, List<Payment> payments
 });
 
 
@@ -1523,7 +1527,7 @@ class __$MemberDetailCopyWithImpl<$Res>
 
 /// Create a copy of MemberDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? phone = null,Object? email = freezed,Object? birthDate = freezed,Object? gender = freezed,Object? emergencyContact = freezed,Object? medicalNotes = freezed,Object? isActive = null,Object? mustChangePassword = null,Object? createdAt = null,Object? membership = null,Object? trainer = freezed,Object? recentCheckins = null,Object? payments = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? phone = null,Object? email = freezed,Object? birthDate = freezed,Object? gender = freezed,Object? emergencyContact = freezed,Object? medicalNotes = freezed,Object? isActive = null,Object? mustChangePassword = null,Object? activatedAt = freezed,Object? createdAt = null,Object? membership = null,Object? trainer = freezed,Object? recentCheckins = null,Object? payments = null,}) {
   return _then(_MemberDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -1536,7 +1540,8 @@ as String?,emergencyContact: freezed == emergencyContact ? _self.emergencyContac
 as String?,medicalNotes: freezed == medicalNotes ? _self.medicalNotes : medicalNotes // ignore: cast_nullable_to_non_nullable
 as String?,isActive: null == isActive ? _self.isActive : isActive // ignore: cast_nullable_to_non_nullable
 as bool,mustChangePassword: null == mustChangePassword ? _self.mustChangePassword : mustChangePassword // ignore: cast_nullable_to_non_nullable
-as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as bool,activatedAt: freezed == activatedAt ? _self.activatedAt : activatedAt // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as String,membership: null == membership ? _self.membership : membership // ignore: cast_nullable_to_non_nullable
 as MembershipSummary,trainer: freezed == trainer ? _self.trainer : trainer // ignore: cast_nullable_to_non_nullable
 as PersonRef?,recentCheckins: null == recentCheckins ? _self._recentCheckins : recentCheckins // ignore: cast_nullable_to_non_nullable

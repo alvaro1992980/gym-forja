@@ -95,38 +95,46 @@ void main() {
     });
   });
 
-  test('create posts the member and returns the temporary password', () async {
-    serve(
-      (_) => jsonBody(201, {...detailJson, 'temporaryPassword': 'Ab3dEf7h'}),
-    );
-    final (member, password) = await repo.create(
-      const NewMemberInput(
-        firstName: 'Juan',
-        lastName: 'Pérez',
-        phone: '+59171234567',
-        tier: Tier.plus,
-        months: 1,
-        amountCents: 25050,
-        method: PaymentMethod.qr,
-        note: 'Redondeo',
-      ),
-    );
-    expect(password, 'Ab3dEf7h');
-    expect(member.membership.tier, Tier.plus);
-    expect(member.payments.single.kind, PaymentKind.newMembership);
-    expect(member.medicalNotes, 'Asma');
-    final body = adapter.requests.single.data as Map<String, dynamic>;
-    expect(body, {
-      'firstName': 'Juan',
-      'lastName': 'Pérez',
-      'phone': '+59171234567',
-      'tier': 'PLUS',
-      'months': 1,
-      'amount': 250.5,
-      'method': 'QR',
-      'note': 'Redondeo',
-    });
-  });
+  test(
+    '[R-46] create posts the member and returns the activation code',
+    () async {
+      serve(
+        (_) => jsonBody(201, {
+          ...detailJson,
+          'activationCode': 'K7MP',
+          'activationCodeExpiresAt': '2026-11-19T16:15:00.000Z',
+        }),
+      );
+      final (member, code) = await repo.create(
+        const NewMemberInput(
+          firstName: 'Juan',
+          lastName: 'Pérez',
+          phone: '+59171234567',
+          tier: Tier.plus,
+          months: 1,
+          amountCents: 25050,
+          method: PaymentMethod.qr,
+          note: 'Redondeo',
+        ),
+      );
+      expect(code.code, 'K7MP');
+      expect(code.expiresAt, DateTime.utc(2026, 11, 19, 16, 15));
+      expect(member.membership.tier, Tier.plus);
+      expect(member.payments.single.kind, PaymentKind.newMembership);
+      expect(member.medicalNotes, 'Asma');
+      final body = adapter.requests.single.data as Map<String, dynamic>;
+      expect(body, {
+        'firstName': 'Juan',
+        'lastName': 'Pérez',
+        'phone': '+59171234567',
+        'tier': 'PLUS',
+        'months': 1,
+        'amount': 250.5,
+        'method': 'QR',
+        'note': 'Redondeo',
+      });
+    },
+  );
 
   test('tier change sends the amount only for upgrades', () async {
     serve((_) => jsonBody(200, {'membership': <String, Object>{}}));

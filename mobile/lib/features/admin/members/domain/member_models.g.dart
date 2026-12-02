@@ -141,6 +141,7 @@ _MemberDetail _$MemberDetailFromJson(Map<String, dynamic> json) =>
       medicalNotes: json['medicalNotes'] as String?,
       isActive: json['isActive'] as bool,
       mustChangePassword: json['mustChangePassword'] as bool,
+      activatedAt: json['activatedAt'] as String?,
       createdAt: json['createdAt'] as String,
       membership: MembershipSummary.fromJson(
         json['membership'] as Map<String, dynamic>,
@@ -173,6 +174,7 @@ Map<String, dynamic> _$MemberDetailToJson(_MemberDetail instance) =>
       'medicalNotes': instance.medicalNotes,
       'isActive': instance.isActive,
       'mustChangePassword': instance.mustChangePassword,
+      'activatedAt': instance.activatedAt,
       'createdAt': instance.createdAt,
       'membership': instance.membership.toJson(),
       'trainer': instance.trainer?.toJson(),

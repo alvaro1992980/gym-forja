@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/models/enums.dart';
+import 'package:gym_app/features/admin/members/data/members_repository.dart';
 import 'package:gym_app/features/admin/members/domain/member_models.dart';
+import 'package:gym_app/features/admin/members/presentation/activation_code_screen.dart';
 import 'package:gym_app/features/admin/members/presentation/member_detail_screen.dart';
-import 'package:gym_app/features/admin/shared/temporary_password_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -309,20 +310,60 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('[R-44] reset password shows the new temporary password', (
+    testWidgets('[R-46] a new activation code is shown after confirming', (
       tester,
     ) async {
-      when(() => h.members.resetPassword('m1'))
-          .thenAnswer((_) async => 'Zx9kLm2p');
+      when(() => h.members.newActivationCode('m1'))
+          .thenAnswer((_) async => testCode('Q4RT'));
+      await openProfileTab(tester);
+      expect(find.text(en.memberNotActivated), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.byKey(const Key('memberDetail.activationCode')),
+      );
+      expect(find.text(en.activationCodeConfirm), findsOneWidget);
+      await tester.tap(find.byKey(const Key('dialog.confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ActivationCodeScreen), findsOneWidget);
+      expect(find.text('Q4RT'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('activation.done')));
+    });
+
+    testWidgets('[R-46] an expired code can be replaced on the spot', (
+      tester,
+    ) async {
+      when(() => h.members.newActivationCode('m1')).thenAnswer(
+        (_) async => ActivationCode(
+          code: 'OLD2',
+          expiresAt: testClock.now().subtract(const Duration(seconds: 1)),
+        ),
+      );
       await openProfileTab(tester);
       await tapVisible(
         tester,
-        find.byKey(const Key('memberDetail.resetPassword')),
+        find.byKey(const Key('memberDetail.activationCode')),
       );
       await tester.tap(find.byKey(const Key('dialog.confirm')));
       await tester.pumpAndSettle();
-      expect(find.byType(TemporaryPasswordScreen), findsOneWidget);
-      expect(find.text('Zx9kLm2p'), findsOneWidget);
+      expect(find.text(en.activationExpired), findsOneWidget);
+      expect(find.byKey(const Key('activation.share')), findsNothing);
+
+      when(() => h.members.newActivationCode('m1'))
+          .thenAnswer((_) async => testCode('NEW3'));
+      await tapVisible(tester, find.byKey(const Key('activation.renew')));
+      expect(find.text('NEW3'), findsOneWidget);
+      expect(find.text(en.activationExpiresIn('15:00')), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('activation.done')));
+    });
+
+    testWidgets('an activated member shows when the app was activated', (
+      tester,
+    ) async {
+      when(() => h.members.detail('m1')).thenAnswer(
+        (_) async => detail().copyWith(activatedAt: '2026-11-18T14:30:00.000Z'),
+      );
+      await openProfileTab(tester);
+      expect(find.textContaining('18/11/2026'), findsOneWidget);
     });
 
     testWidgets('[R-43] deactivate after confirming', (tester) async {

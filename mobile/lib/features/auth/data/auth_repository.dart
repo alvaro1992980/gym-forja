@@ -29,6 +29,16 @@ class AuthRepository {
         return AuthTokens.fromJson(res.data!);
       });
 
+  /// [R-47] Members sign in with the code from the gym.
+  Future<AuthTokens> activate(String code) => apiCall(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/auth/activate',
+      data: {'code': code},
+      options: _public,
+    );
+    return AuthTokens.fromJson(res.data!);
+  });
+
   Future<CurrentUser> me() => apiCall(() async {
     final res = await _dio.get<Map<String, dynamic>>('/me');
     return CurrentUser.fromJson(res.data!);

@@ -90,6 +90,10 @@ model User {
   passwordHash       String
   mustChangePassword Boolean   @default(true)
   isActive           Boolean   @default(true)
+  // [R-48] Members have one session: the access token's `sid` must match. Null = session
+  // from before activation codes (still accepted until the member activates with a code).
+  activeSessionId    String?
+  activatedAt        DateTime? // [R-46] last activation with a code
   birthDate          DateTime? @db.Date
   gender             String?
   emergencyContact   String?
@@ -105,6 +109,8 @@ model User {
   checkinAttempts    CheckinAttempt[]
   notifications      Notification[]
   paymentsRecorded   Payment[]        @relation("PaymentRecordedBy")
+  activationCodes    ActivationCode[] @relation("ActivationCodeMember")
+  activationIssued   ActivationCode[] @relation("ActivationCodeIssuer")
 }
 
 model RefreshToken {
@@ -112,10 +118,30 @@ model RefreshToken {
   userId    String
   user      User      @relation(fields: [userId], references: [id])
   tokenHash String    @unique
+  sessionId String? // [R-48] same value for every token of one sign-in (kept on rotation)
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime  @default(now())
 
+  @@index([userId])
+}
+
+// [R-46] Short single-use code a member types once to sign in on their phone.
+// Only an HMAC of the code is stored. Codes are reused over time (4 characters), so the hash is
+// unique only among live codes (checked when issuing), not in the table.
+model ActivationCode {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation("ActivationCodeMember", fields: [userId], references: [id])
+  codeHash    String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  voidedAt    DateTime?
+  createdById String
+  createdBy   User      @relation("ActivationCodeIssuer", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@index([codeHash])
   @@index([userId])
 }
 

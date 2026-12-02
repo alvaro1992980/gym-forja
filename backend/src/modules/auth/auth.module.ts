@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { AppConfigService } from '../../config/app-config.service';
 import { MembershipsCoreModule } from '../memberships/memberships-core.module';
+import { ActivationService } from './activation.service';
 import { AuthController, MeController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtStrategy } from './jwt.strategy';
@@ -25,7 +26,7 @@ import { TokensService } from './tokens.service';
     }),
   ],
   controllers: [AuthController, MeController],
-  providers: [AuthService, TokensService, JwtStrategy],
-  exports: [TokensService],
+  providers: [AuthService, TokensService, ActivationService, JwtStrategy],
+  exports: [TokensService, ActivationService],
 })
 export class AuthModule {}

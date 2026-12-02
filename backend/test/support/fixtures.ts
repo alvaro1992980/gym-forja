@@ -3,6 +3,7 @@ import { Role, User } from '@prisma/client';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { hashPassword } from '../../src/common/security/password';
+import { ActivationService } from '../../src/modules/auth/activation.service';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { seedBase } from '../../prisma/seed-core';
 
@@ -66,7 +67,22 @@ export async function login(
   return res.body as Session;
 }
 
-/** Creates a user and logs in. */
+/**
+ * Signs a member in with an activation code [R-47]. Calls the service, not POST /auth/activate,
+ * so suites that create many members do not hit the per-IP activation throttle
+ * (activation.e2e-spec.ts covers the HTTP endpoint).
+ */
+export async function signInWithCode(app: INestApplication<App>, code: string): Promise<Session> {
+  return await app.get(ActivationService).activate(code);
+}
+
+/** Issues a fresh code for a member and signs in with it (a new phone). */
+export async function signInMember(app: INestApplication<App>, memberId: string): Promise<Session> {
+  const { code } = await app.get(ActivationService).issueFor(memberId, memberId);
+  return signInWithCode(app, code);
+}
+
+/** Creates a user and logs in (members with an activation code, staff with the password). */
 export async function createAndLogin(
   app: INestApplication<App>,
   prisma: PrismaService,
@@ -74,7 +90,11 @@ export async function createAndLogin(
   extra: Partial<Omit<User, 'passwordHash'>> = {},
 ): Promise<{ user: User & { password: string }; session: Session }> {
   const user = await createUser(prisma, { role, ...extra });
-  return { user, session: await login(app, user.phone, user.password) };
+  const session =
+    role === Role.MEMBER
+      ? await signInMember(app, user.id)
+      : await login(app, user.phone, user.password);
+  return { user, session };
 }
 
 export function bearer(token: string): [string, string] {
@@ -84,7 +104,8 @@ export function bearer(token: string): [string, string] {
 export interface CreatedMember {
   id: string;
   phone: string;
-  temporaryPassword: string;
+  activationCode: string;
+  activationCodeExpiresAt: string;
   membership: { tier: string; startDate: string; endDate: string; daysLeft: number };
   payments: { id: string; kind: string; amount: string }[];
 }
@@ -112,16 +133,10 @@ export async function createMemberViaApi(
   return res.body as CreatedMember;
 }
 
-/** Logs in with the temporary password and sets DEFAULT_PASSWORD, returning a usable session. */
+/** Signs a member created through the API in with the code from the create response. */
 export async function activateMember(
   app: INestApplication<App>,
   member: CreatedMember,
 ): Promise<Session> {
-  const first = await login(app, member.phone, member.temporaryPassword);
-  await request(app.getHttpServer())
-    .post('/api/v1/auth/change-password')
-    .set(...bearer(first.accessToken))
-    .send({ currentPassword: member.temporaryPassword, newPassword: DEFAULT_PASSWORD })
-    .expect(204);
-  return login(app, member.phone, DEFAULT_PASSWORD);
+  return signInWithCode(app, member.activationCode);
 }

@@ -11,9 +11,9 @@ import '../../../../core/widgets/tier_badge.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../shared/labels.dart';
 import '../../shared/payment_widgets.dart';
-import '../../shared/temporary_password_screen.dart';
 import '../data/members_repository.dart';
 import '../domain/member_models.dart';
+import 'activation_code_screen.dart';
 import 'member_form_fields.dart';
 import 'members_providers.dart';
 
@@ -106,18 +106,18 @@ class _NewMemberScreenState extends ConsumerState<NewMemberScreen> {
       _error = null;
     });
     try {
-      final (member, password) = await ref
+      final (member, code) = await ref
           .read(membersRepositoryProvider)
           .create(input);
       ref.invalidate(membersListProvider);
       if (!mounted) return;
       context.pushReplacement(
-        '/admin/temporary-password',
-        extra: TemporaryPasswordArgs(
+        '/admin/activation-code',
+        extra: ActivationCodeArgs(
+          memberId: member.id,
           firstName: member.firstName,
           fullName: member.fullName,
-          phone: member.phone,
-          password: password,
+          code: code,
           doneLocation: '/admin/members/${member.id}',
         ),
       );

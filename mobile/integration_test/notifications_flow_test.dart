@@ -38,7 +38,7 @@ void main() {
     final kioskPhone = await api.createKiosk(admin);
     final anaPhone = await api.createMember(admin, 'Ana');
     final kiosk = await api.login(kioskPhone, userPassword);
-    final ana = await api.login(anaPhone, userPassword);
+    final ana = await api.memberToken(anaPhone);
 
     // Check-in (CHECKIN_ADMIN + CHECKIN_MEMBER), then a renewal (PAYMENT_RECORDED).
     await api.checkIn(ana, await api.qrToken(kiosk));
@@ -55,7 +55,7 @@ void main() {
     );
 
     // --- Member: badge 2 → inbox newest first → tap opens home ---
-    await uiLogin(anaPhone, userPassword);
+    await uiActivate(await api.newCode(admin, anaPhone));
     await waitFor(bellWith('2'));
     await tapKey('notifications.bell');
     await waitFor(find.byType(InboxScreen));
@@ -78,7 +78,7 @@ void main() {
     expect(bellWith('1'), findsNothing);
 
     // --- Admin: "Ingreso" opens the member detail ---
-    await tapOn(find.byTooltip(l10n.logout));
+    await uiMemberLogout();
     await uiLogin(adminPhone, adminPassword);
     await tapKey('notifications.bell');
     await waitFor(find.textContaining('Ana QA'));

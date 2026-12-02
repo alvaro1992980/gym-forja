@@ -16,4 +16,6 @@ export interface AccessTokenPayload {
   sub: string;
   role: Role;
   typ: 'access';
+  /** [R-48] Session id; for members it must equal User.activeSessionId. */
+  sid?: string;
 }

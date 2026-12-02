@@ -25,6 +25,7 @@ import {
 import { ClockService } from '../../common/clock/clock.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
+  ActivationCodeDto,
   CreatedMemberDto,
   CreateMemberDto,
   CreatePaymentDto,
@@ -39,7 +40,6 @@ import {
   PaymentPreviewDto,
   PaymentPreviewQueryDto,
   PaymentResultDto,
-  TemporaryPasswordDto,
   TierChangeDto,
   TierChangePreviewDto,
   TierChangePreviewResultDto,
@@ -110,11 +110,14 @@ export class AdminMembersController {
     return this.members.reactivate(id);
   }
 
-  @Post(':id/reset-password')
+  @Post(':id/activation-code')
   @HttpCode(HttpStatus.OK)
-  @ApiOkResponse({ type: TemporaryPasswordDto })
-  resetPassword(@Param('id', Uuid()) id: string): Promise<TemporaryPasswordDto> {
-    return this.members.resetPassword(id);
+  @ApiOkResponse({ type: ActivationCodeDto })
+  newActivationCode(
+    @CurrentUser() admin: AuthUser,
+    @Param('id', Uuid()) id: string,
+  ): Promise<ActivationCodeDto> {
+    return this.members.newActivationCode(id, admin.id);
   }
 
   @Get(':id/payments/preview')

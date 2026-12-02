@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/admin/checkins/presentation/live_checkins_screen.dart';
+import '../../features/admin/members/presentation/activation_code_screen.dart';
 import '../../features/admin/members/presentation/edit_member_screen.dart';
 import '../../features/admin/members/presentation/member_detail_screen.dart';
 import '../../features/admin/members/presentation/members_list_screen.dart';
@@ -230,6 +231,14 @@ List<RouteBase> _adminRoutes() => [
     path: '/admin/notifications',
     parentNavigatorKey: rootNavigatorKey,
     builder: (_, _) => const InboxScreen(),
+  ),
+  GoRoute(
+    path: '/admin/activation-code',
+    parentNavigatorKey: rootNavigatorKey,
+    redirect: (_, state) =>
+        state.extra is ActivationCodeArgs ? null : Routes.admin,
+    builder: (_, state) =>
+        ActivationCodeScreen(args: state.extra! as ActivationCodeArgs),
   ),
   GoRoute(
     path: '/admin/temporary-password',

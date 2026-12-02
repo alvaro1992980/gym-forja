@@ -4,11 +4,13 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AccessTokenPayload, AuthUser } from '../../common/auth/auth-user';
 import { AppConfigService } from '../../config/app-config.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { isReplacedMemberSession } from './tokens.service';
 
 /**
  * Verifies the access token, then loads the user on every request so that deactivation
  * [R-43] and the end of mustChangePassword take effect immediately, not after 15 minutes.
  * Inactive users are rejected by JwtAuthGuard, except on @AllowInactiveAccount() routes.
+ * [R-48] A member's token from a replaced session is rejected at once (another phone activated).
  */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
@@ -35,9 +37,11 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
         lastName: true,
         mustChangePassword: true,
         isActive: true,
+        activeSessionId: true,
       },
     });
     if (!user) return false;
+    if (isReplacedMemberSession(user, payload.sid)) return false;
     return {
       id: user.id,
       role: user.role,

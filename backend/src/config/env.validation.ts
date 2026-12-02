@@ -78,6 +78,12 @@ export class EnvironmentVariables {
   @Min(1)
   JWT_REFRESH_TTL_DAYS: number = 30;
 
+  /** [R-49] Member sessions are persistent: sliding refresh-token lifetime in days. */
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  MEMBER_REFRESH_TTL_DAYS: number = 365;
+
   @IsString()
   @MinLength(32)
   QR_TOKEN_SECRET: string;

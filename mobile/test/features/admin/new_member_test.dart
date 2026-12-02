@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_app/core/models/enums.dart';
 import 'package:gym_app/features/admin/members/domain/member_models.dart';
+import 'package:gym_app/features/admin/members/presentation/activation_code_screen.dart';
 import 'package:gym_app/features/admin/members/presentation/member_detail_screen.dart';
-import 'package:gym_app/features/admin/shared/temporary_password_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -63,7 +63,7 @@ void main() {
     (tester) async {
       usePhoneScreen(tester);
       when(() => h.members.create(any()))
-          .thenAnswer((_) async => (detail(), 'Ab3dEf7h'));
+          .thenAnswer((_) async => (detail(), testCode()));
       await h.open(tester, '/admin/members/new');
 
       // 1. Personal data.
@@ -124,21 +124,21 @@ void main() {
       expect(input.method, PaymentMethod.cash);
       expect(input.note, 'Descuento estudiante');
 
-      // 5. Temporary password with copy / share.
-      expect(find.byType(TemporaryPasswordScreen), findsOneWidget);
-      expect(find.text('Ab3dEf7h'), findsOneWidget);
-      expect(find.text(en.tempPasswordWarning), findsOneWidget);
-      await tapVisible(tester, find.byKey(const Key('tempPassword.copy')));
-      verify(() => h.device.copy('Ab3dEf7h')).called(1);
-      await tapVisible(tester, find.byKey(const Key('tempPassword.share')));
+      // 5. [R-46] Activation code with countdown, copy / share.
+      expect(find.byType(ActivationCodeScreen), findsOneWidget);
+      expect(find.text('K7MP'), findsOneWidget);
+      expect(find.text(en.activationExpiresIn('15:00')), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('activation.copy')));
+      verify(() => h.device.copy('K7MP')).called(1);
+      await tapVisible(tester, find.byKey(const Key('activation.share')));
       final shared =
           verify(() => h.device.share(captureAny())).captured.single as String;
-      expect(shared, contains('Ab3dEf7h'));
-      expect(shared, contains('+59171234567'));
+      expect(shared, contains('K7MP'));
+      expect(shared, contains('Juan'));
 
-      await tapVisible(tester, find.byKey(const Key('tempPassword.done')));
+      await tapVisible(tester, find.byKey(const Key('activation.done')));
       expect(find.byType(MemberDetailScreen), findsOneWidget);
-      expect(find.text('Ab3dEf7h'), findsNothing);
+      expect(find.text('K7MP'), findsNothing);
     },
   );
 
@@ -155,6 +155,6 @@ void main() {
     await next(tester);
     await tapVisible(tester, find.byKey(const Key('newMember.confirm')));
     expect(find.text(en.errorPhoneAlreadyExists), findsOneWidget);
-    expect(find.byType(TemporaryPasswordScreen), findsNothing);
+    expect(find.byType(ActivationCodeScreen), findsNothing);
   });
 }
