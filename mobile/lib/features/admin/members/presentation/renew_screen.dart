@@ -8,6 +8,7 @@ import '../../../../core/network/error_messages.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/dialogs.dart';
+import '../../../../core/widgets/edge_to_edge.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../shared/payment_widgets.dart';
 import '../data/members_repository.dart';
@@ -118,7 +119,7 @@ class _RenewFormState extends ConsumerState<_RenewForm> {
     return Form(
       key: _form,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: edgeToEdgePadding(context),
         children: [
           Text(l10n.fieldTier),
           TierSelector(

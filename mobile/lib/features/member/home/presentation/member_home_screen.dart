@@ -9,6 +9,7 @@ import '../../../../core/utils/clock.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/dialogs.dart';
+import '../../../../core/widgets/edge_to_edge.dart';
 import '../../../../core/widgets/tier_badge.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../auth/domain/current_user.dart';
@@ -53,7 +54,7 @@ class MemberHomeScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: refresh,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: edgeToEdgePadding(context),
           children: [
             Text(
               l10n.homeGreeting(name),

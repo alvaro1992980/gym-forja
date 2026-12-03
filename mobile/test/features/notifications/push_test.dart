@@ -7,6 +7,8 @@ import 'package:gym_app/features/admin/members/presentation/member_detail_screen
 import 'package:gym_app/features/admin/members/presentation/members_list_screen.dart';
 import 'package:gym_app/features/auth/presentation/login_screen.dart';
 import 'package:gym_app/features/member/home/presentation/member_home_screen.dart';
+import 'package:gym_app/features/notifications/domain/app_notification.dart';
+import 'package:gym_app/features/notifications/presentation/inbox_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -217,6 +219,37 @@ void main() {
       push.openedCtrl.add({'memberId': 'm1', 'notificationId': 'n2'});
       await tester.pumpAndSettle();
       verify(() => h.members.detail('m1')).called(1);
+    });
+
+    testWidgets('from the inbox, the member opens on top of it (QA #13)', (
+      tester,
+    ) async {
+      // QA 2026-12-03: pushing the member (a shell route) above the inbox
+      // (then a root route above the shell) failed with a duplicate page key.
+      notifications = inboxWith([
+        const AppNotification(
+          id: 'n1',
+          type: 'CHECKIN_ADMIN',
+          title: 'Ingreso',
+          body: 'Ana Pérez · Mensual · 31 días restantes',
+          data: {'memberId': 'm1', 'checkinId': 'c1'},
+          createdAt: '2026-12-03T20:17:00.000Z',
+        ),
+      ]);
+      await h.open(tester, '/admin', push: push, notifications: notifications);
+      await tester.tap(find.byKey(const Key('notifications.bell')));
+      await tester.pumpAndSettle();
+      expect(find.byType(InboxScreen), findsOneWidget);
+
+      await tester.tap(find.text('Ingreso'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(MemberDetailScreen), findsOneWidget);
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.byType(MemberDetailScreen), findsNothing);
+      expect(find.byType(InboxScreen), findsOneWidget);
     });
   });
 

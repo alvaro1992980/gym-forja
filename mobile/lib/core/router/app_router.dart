@@ -149,6 +149,16 @@ List<RouteBase> _adminRoutes() => [
           GoRoute(
             path: Routes.admin,
             builder: (_, _) => const AdminHomeScreen(),
+            routes: [
+              // Inside the shell, so a member opened from the inbox is pushed
+              // above it and Back returns to it (QA 2026-12-01 #13). As a root
+              // route, pushing that shell route above it built a second shell
+              // page with the same key (QA 2026-12-03).
+              GoRoute(
+                path: 'notifications',
+                builder: (_, _) => const InboxScreen(),
+              ),
+            ],
           ),
         ],
       ),
@@ -226,11 +236,6 @@ List<RouteBase> _adminRoutes() => [
         ],
       ),
     ],
-  ),
-  GoRoute(
-    path: '/admin/notifications',
-    parentNavigatorKey: rootNavigatorKey,
-    builder: (_, _) => const InboxScreen(),
   ),
   GoRoute(
     path: '/admin/activation-code',

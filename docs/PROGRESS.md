@@ -179,7 +179,7 @@ Status: ✅ all acceptance criteria met on real devices (2026-12-01). Follow-ups
 none of them an acceptance criterion, are listed in `docs/QA_REPORT_2026-12-01.md`: stale bell
 count and stale screen data after a tap (#8, #9), and pushes to an open app on the A37 that were
 delayed until it went to the background (2 of 3 tries, #12). All fixed or documented the same
-day (report, "Fixes applied"); open: on-device recheck of #8/#13 and OPEN_QUESTIONS #11.
+day (report, "Fixes applied"); #8 and #13 rechecked on the A51 and the A37 on 2026-12-03 (the #13 fix crashed and was redone, see `docs/QA_REPORT_2026-12-03.md` #15); open: OPEN_QUESTIONS #11.
 
 ## D8.1 — Member activation codes (change request, 2026-12-02)
 
@@ -187,7 +187,7 @@ day (report, "Fixes applied"); open: on-device recheck of #8/#13 and OPEN_QUESTI
 - [x] Backend: `ActivationCode` model + `User.activeSessionId/activatedAt` + `RefreshToken.sessionId` (migration `member_activation_codes`); `ActivationService` (issue, activate, global failure cap); `sid` claim checked in `JwtStrategy`; `SESSION_REPLACED` on refresh; member login/change-password refused; `MEMBER_REFRESH_TTL_DAYS=365`
 - [x] Backend tests: unit (generator, normalization, HMAC); e2e `activation.e2e-spec.ts` (single use, expiry, voiding, one session, no reuse cascade, race, persistence, renewal, throttles) and updated member/auth suites
 - [x] App: login tabs ("Soy socio" code / "Personal"), session-replaced message, activation code screen (countdown, copy, WhatsApp, new code), member detail status + "Código de activación", member logout confirmation; widget tests; integration tests updated
-- [ ] Real devices: create a member on the A37, activate on the A51, scan the kiosk, activate the same member on another phone → A51 signed out and its scan rejected
+- [x] Real devices (2026-12-03): member created on the A37, activated on the A51, kiosk scan accepted; the same member activated on another phone → the A51 was signed out on its next request ("Tu cuenta se abrió en otro teléfono…") and lost its push device; see `docs/QA_REPORT_2026-12-03.md`
 
 ## Manual QA checklists
 

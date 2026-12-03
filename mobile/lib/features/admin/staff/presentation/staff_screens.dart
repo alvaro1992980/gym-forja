@@ -8,6 +8,7 @@ import '../../../../core/utils/validators.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/chip_bar.dart';
 import '../../../../core/widgets/dialogs.dart';
+import '../../../../core/widgets/edge_to_edge.dart';
 import '../../../../core/widgets/phone_field.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -224,7 +225,7 @@ class _NewStaffScreenState extends ConsumerState<NewStaffScreen> {
       body: Form(
         key: _form,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: edgeToEdgePadding(context),
           children: [
             Text(l10n.fieldRole),
             const SizedBox(height: 8),

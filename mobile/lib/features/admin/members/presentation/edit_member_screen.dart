@@ -8,6 +8,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/phone.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/dialogs.dart';
+import '../../../../core/widgets/edge_to_edge.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../shared/payment_widgets.dart';
 import '../data/members_repository.dart';
@@ -116,7 +117,7 @@ class _EditFormState extends ConsumerState<_EditForm> {
     return Form(
       key: _form,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: edgeToEdgePadding(context),
         children: [
           MemberProfileFields(
             c: _c,

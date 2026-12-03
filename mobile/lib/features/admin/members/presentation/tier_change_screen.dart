@@ -7,6 +7,7 @@ import '../../../../core/models/money.dart';
 import '../../../../core/network/error_messages.dart';
 import '../../../../core/widgets/async_view.dart';
 import '../../../../core/widgets/dialogs.dart';
+import '../../../../core/widgets/edge_to_edge.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../shared/labels.dart';
 import '../../shared/payment_widgets.dart';
@@ -120,7 +121,7 @@ class _TierChangeFormState extends ConsumerState<_TierChangeForm> {
     return Form(
       key: _form,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: edgeToEdgePadding(context),
         children: [
           Text(l10n.tierChangeCurrent(l10n.tierLabel(_fromTier))),
           const SizedBox(height: 16),

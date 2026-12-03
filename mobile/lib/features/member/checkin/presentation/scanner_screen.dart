@@ -152,7 +152,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
             Positioned(
               left: 24,
               right: 24,
-              bottom: 48,
+              // Above the navigation bar when the app draws edge to edge.
+              bottom: 48 + MediaQuery.paddingOf(context).bottom,
               child: Text(
                 l10n.scannerHint,
                 textAlign: TextAlign.center,

@@ -98,6 +98,24 @@ void main() {
       },
     );
 
+    testWidgets('confirm stays above the navigation bar when edge to edge', (
+      tester,
+    ) async {
+      // QA 2026-12-03: on Android 15+ (Galaxy A37) the app draws under the
+      // navigation bar, and "Confirmar pago" ended up behind it.
+      usePhoneScreen(tester);
+      const navBar = 48.0;
+      tester.view.padding = const FakeViewPadding(bottom: navBar * 3);
+      tester.view.viewPadding = const FakeViewPadding(bottom: navBar * 3);
+      await h.open(tester, '/admin/members/m1/renew');
+
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -5000));
+      await tester.pumpAndSettle();
+      final screenHeight = tester.view.physicalSize.height / 3;
+      final button = tester.getRect(find.byKey(const Key('renew.confirm')));
+      expect(button.bottom, lessThanOrEqualTo(screenHeight - navBar));
+    });
+
     testWidgets('[R-09] a new tier is scheduled unless applied now', (
       tester,
     ) async {
