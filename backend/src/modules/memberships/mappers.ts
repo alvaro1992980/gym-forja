@@ -5,12 +5,14 @@ import { formatMoney } from './membership-rules';
 
 export type PaymentWithRefs = Payment & {
   recordedBy: Pick<User, 'id' | 'firstName' | 'lastName'>;
-  membership: { memberId: string };
+  membership: { memberId: string; member: Pick<User, 'id' | 'firstName' | 'lastName'> };
 };
 
 export const PAYMENT_INCLUDE = {
   recordedBy: { select: { id: true, firstName: true, lastName: true } },
-  membership: { select: { memberId: true } },
+  membership: {
+    select: { memberId: true, member: { select: { id: true, firstName: true, lastName: true } } },
+  },
 } as const;
 
 const dateOrNull = (d: Date | null) => (d ? formatLocalDate(d) : null);
@@ -24,6 +26,7 @@ export function toPaymentDto(p: PaymentWithRefs): PaymentDto {
   return {
     id: p.id,
     memberId: p.membership.memberId,
+    member: personRef(p.membership.member),
     kind: p.kind,
     tier: p.tier,
     months: p.months,

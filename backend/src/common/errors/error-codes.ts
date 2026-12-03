@@ -47,6 +47,9 @@ export const ErrorCode = {
   QR_TOKEN_INVALID: 'QR_TOKEN_INVALID',
   QR_TOKEN_EXPIRED: 'QR_TOKEN_EXPIRED',
 
+  // Reports (D9)
+  DATE_RANGE_INVALID: 'DATE_RANGE_INVALID',
+
   // Training (D11+)
   TIER_REQUIRED: 'TIER_REQUIRED',
   SESSION_ALREADY_OPEN: 'SESSION_ALREADY_OPEN',
@@ -90,6 +93,7 @@ export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   NO_MEMBERSHIP: 'No tienes una membresía registrada.',
   QR_TOKEN_INVALID: 'Código no válido, vuelve a escanear.',
   QR_TOKEN_EXPIRED: 'Código vencido, escanea de nuevo.',
+  DATE_RANGE_INVALID: 'El rango de fechas no es válido.',
   TIER_REQUIRED: 'Tu plan de membresía no incluye esta función.',
   SESSION_ALREADY_OPEN: 'Ya tienes un entrenamiento en curso.',
 };

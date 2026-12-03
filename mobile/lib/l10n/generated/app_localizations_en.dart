@@ -289,6 +289,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTierUnchanged => 'The member already has that tier.';
 
   @override
+  String get errorDateRangeInvalid => 'The date range is not valid.';
+
+  @override
   String get errorPaymentAlreadyVoided => 'This payment was already voided.';
 
   @override
@@ -482,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentVoid => 'Void';
 
   @override
-  String get paymentsEmpty => 'No payments.';
+  String get paymentsEmpty => 'No payments in these dates.';
 
   @override
   String get voidTitle => 'Void payment';
@@ -847,7 +850,132 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTimezoneHint => 'Set on the server.';
 
   @override
-  String get dashboardMetricsSoon => 'Gym metrics are coming soon.';
+  String get dashboardCheckinsToday => 'Check-ins today';
+
+  @override
+  String get dashboardInsideNow => 'Inside now';
+
+  @override
+  String get dashboardActiveMembers => 'Active members';
+
+  @override
+  String get dashboardExpiring => 'Ending in 7 days';
+
+  @override
+  String get dashboardExpired => 'Expired (last 30 days)';
+
+  @override
+  String get dashboardRevenue => 'Collected this month';
+
+  @override
+  String dashboardRevenueLastMonth(String amount) {
+    return 'Last month: $amount';
+  }
+
+  @override
+  String dashboardRevenueChange(String percent) {
+    return '$percent% vs last month';
+  }
+
+  @override
+  String get dashboardSeeReports => 'See reports';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get reportsRange30Days => '30 days';
+
+  @override
+  String get reportsRange3Months => '3 months';
+
+  @override
+  String get reportsRange6Months => '6 months';
+
+  @override
+  String get reportsRange12Months => '12 months';
+
+  @override
+  String get reportsRevenue => 'Collected';
+
+  @override
+  String reportsRevenueTotal(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$amount in $_temp0';
+  }
+
+  @override
+  String get reportsByTier => 'By plan';
+
+  @override
+  String get reportsByMethod => 'By payment method';
+
+  @override
+  String get reportsAttendance => 'Check-ins per day';
+
+  @override
+  String reportsAttendanceTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count check-ins',
+      one: '1 check-in',
+      zero: 'No check-ins',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reportsBusyHours => 'Busiest hours';
+
+  @override
+  String get reportsBusyHoursHint =>
+      'Darker = more check-ins. Hours without check-ins are hidden.';
+
+  @override
+  String get reportsExpiring => 'Ending in 7 days';
+
+  @override
+  String get reportsExpiringEmpty =>
+      'No one\'s membership ends in the next 7 days.';
+
+  @override
+  String reportsExpiringMessage(String name, String date) {
+    return 'Hi $name, your gym membership ends on $date. Come by to renew!';
+  }
+
+  @override
+  String get morePayments => 'Payments';
+
+  @override
+  String get paymentsTitle => 'Payments';
+
+  @override
+  String paymentsRange(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String get paymentsChangeRange => 'Change dates';
+
+  @override
+  String paymentsTotal(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$amount · $_temp0';
+  }
+
+  @override
+  String get paymentsTotalHint => 'Voided payments not included.';
 
   @override
   String get dashboardRecentCheckins => 'Latest check-ins';

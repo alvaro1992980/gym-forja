@@ -29,10 +29,16 @@ class MoreScreen extends ConsumerWidget {
             onTap: () => context.go('/admin/more/staff'),
           ),
           ListTile(
+            key: const Key('more.reports'),
             leading: const Icon(Icons.bar_chart),
             title: Text(l10n.moreReports),
-            subtitle: Text(l10n.commonComingSoon),
-            enabled: false,
+            onTap: () => context.go('/admin/more/reports'),
+          ),
+          ListTile(
+            key: const Key('more.payments'),
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(l10n.morePayments),
+            onTap: () => context.go('/admin/more/payments'),
           ),
           ListTile(
             key: const Key('more.settings'),

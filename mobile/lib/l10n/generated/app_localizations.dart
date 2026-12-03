@@ -584,6 +584,12 @@ abstract class AppLocalizations {
   /// **'El socio ya tiene ese plan.'**
   String get errorTierUnchanged;
 
+  /// No description provided for @errorDateRangeInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El rango de fechas no es válido.'**
+  String get errorDateRangeInvalid;
+
   /// No description provided for @errorPaymentAlreadyVoided.
   ///
   /// In es, this message translates to:
@@ -899,7 +905,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentsEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Sin pagos.'**
+  /// **'No hay pagos en estas fechas.'**
   String get paymentsEmpty;
 
   /// No description provided for @voidTitle.
@@ -1538,11 +1544,191 @@ abstract class AppLocalizations {
   /// **'Se configura en el servidor.'**
   String get settingsTimezoneHint;
 
-  /// No description provided for @dashboardMetricsSoon.
+  /// No description provided for @dashboardCheckinsToday.
   ///
   /// In es, this message translates to:
-  /// **'Las métricas del gimnasio llegan pronto.'**
-  String get dashboardMetricsSoon;
+  /// **'Ingresos hoy'**
+  String get dashboardCheckinsToday;
+
+  /// No description provided for @dashboardInsideNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Adentro ahora'**
+  String get dashboardInsideNow;
+
+  /// No description provided for @dashboardActiveMembers.
+  ///
+  /// In es, this message translates to:
+  /// **'Socios activos'**
+  String get dashboardActiveMembers;
+
+  /// No description provided for @dashboardExpiring.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencen en 7 días'**
+  String get dashboardExpiring;
+
+  /// No description provided for @dashboardExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencidos (últimos 30 días)'**
+  String get dashboardExpired;
+
+  /// No description provided for @dashboardRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado este mes'**
+  String get dashboardRevenue;
+
+  /// No description provided for @dashboardRevenueLastMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes pasado: {amount}'**
+  String dashboardRevenueLastMonth(String amount);
+
+  /// No description provided for @dashboardRevenueChange.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} % frente al mes pasado'**
+  String dashboardRevenueChange(String percent);
+
+  /// No description provided for @dashboardSeeReports.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver reportes'**
+  String get dashboardSeeReports;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reportes'**
+  String get reportsTitle;
+
+  /// No description provided for @reportsRange30Days.
+  ///
+  /// In es, this message translates to:
+  /// **'30 días'**
+  String get reportsRange30Days;
+
+  /// No description provided for @reportsRange3Months.
+  ///
+  /// In es, this message translates to:
+  /// **'3 meses'**
+  String get reportsRange3Months;
+
+  /// No description provided for @reportsRange6Months.
+  ///
+  /// In es, this message translates to:
+  /// **'6 meses'**
+  String get reportsRange6Months;
+
+  /// No description provided for @reportsRange12Months.
+  ///
+  /// In es, this message translates to:
+  /// **'12 meses'**
+  String get reportsRange12Months;
+
+  /// No description provided for @reportsRevenue.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado'**
+  String get reportsRevenue;
+
+  /// No description provided for @reportsRevenueTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} en {count, plural, =1{1 pago} other{{count} pagos}}'**
+  String reportsRevenueTotal(String amount, int count);
+
+  /// No description provided for @reportsByTier.
+  ///
+  /// In es, this message translates to:
+  /// **'Por plan'**
+  String get reportsByTier;
+
+  /// No description provided for @reportsByMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Por método de pago'**
+  String get reportsByMethod;
+
+  /// No description provided for @reportsAttendance.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos por día'**
+  String get reportsAttendance;
+
+  /// No description provided for @reportsAttendanceTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin ingresos} =1{1 ingreso} other{{count} ingresos}}'**
+  String reportsAttendanceTotal(int count);
+
+  /// No description provided for @reportsBusyHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Horas con más gente'**
+  String get reportsBusyHours;
+
+  /// No description provided for @reportsBusyHoursHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Más oscuro = más ingresos. Las horas sin ingresos no se muestran.'**
+  String get reportsBusyHoursHint;
+
+  /// No description provided for @reportsExpiring.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencen en 7 días'**
+  String get reportsExpiring;
+
+  /// No description provided for @reportsExpiringEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie vence en los próximos 7 días.'**
+  String get reportsExpiringEmpty;
+
+  /// No description provided for @reportsExpiringMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hola {name}, tu membresía del gimnasio vence el {date}. ¡Te esperamos para renovar!'**
+  String reportsExpiringMessage(String name, String date);
+
+  /// No description provided for @morePayments.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos'**
+  String get morePayments;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos'**
+  String get paymentsTitle;
+
+  /// No description provided for @paymentsRange.
+  ///
+  /// In es, this message translates to:
+  /// **'{from} – {to}'**
+  String paymentsRange(String from, String to);
+
+  /// No description provided for @paymentsChangeRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar fechas'**
+  String get paymentsChangeRange;
+
+  /// No description provided for @paymentsTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} · {count, plural, =1{1 pago} other{{count} pagos}}'**
+  String paymentsTotal(String amount, int count);
+
+  /// No description provided for @paymentsTotalHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin contar pagos anulados.'**
+  String get paymentsTotalHint;
 
   /// No description provided for @dashboardRecentCheckins.
   ///

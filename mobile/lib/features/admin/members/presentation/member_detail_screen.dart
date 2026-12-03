@@ -277,10 +277,20 @@ class _PaymentsTab extends ConsumerWidget {
 
 /// One payment with kind, period, amount, method and void state.
 class PaymentTile extends StatelessWidget {
-  const PaymentTile({super.key, required this.payment, this.onVoid});
+  const PaymentTile({
+    super.key,
+    required this.payment,
+    this.onVoid,
+    this.onTap,
+    this.showMember = false,
+  });
 
   final Payment payment;
   final VoidCallback? onVoid;
+  final VoidCallback? onTap;
+
+  /// Shows who paid (the gym-wide payments list).
+  final bool showMember;
 
   @override
   Widget build(BuildContext context) {
@@ -296,6 +306,7 @@ class PaymentTile extends StatelessWidget {
     return ListTile(
       key: Key('payment.${p.id}'),
       isThreeLine: true,
+      onTap: onTap,
       title: Row(
         children: [
           Expanded(
@@ -318,6 +329,13 @@ class PaymentTile extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (showMember && p.member != null)
+            Text(
+              p.member!.fullName,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           if (period != null) Text(period, style: strike),
           Text(
             '${l10n.methodLabel(p.method)} · '

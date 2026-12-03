@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/async_view.dart';
@@ -6,9 +7,11 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../notifications/presentation/notification_bell.dart';
 import '../checkins/presentation/live_checkins_providers.dart';
 import '../checkins/presentation/live_checkins_screen.dart';
+import '../reports/presentation/dashboard_cards.dart';
+import '../reports/presentation/reports_providers.dart';
 
-/// Admin dashboard (section 9.3 #1). The metric cards come with D9; the
-/// "last check-ins" list is live since D7.
+/// Admin dashboard (section 9.3 #1): metric cards (D9) and the live
+/// "last check-ins" list (D7).
 class AdminHomeScreen extends ConsumerWidget {
   const AdminHomeScreen({super.key});
 
@@ -17,8 +20,10 @@ class AdminHomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final recent = ref.watch(recentCheckinsProvider);
-    Future<void> refresh() =>
-        ref.read(recentCheckinsProvider.notifier).refresh();
+    Future<void> refresh() async {
+      ref.invalidate(dashboardStatsProvider);
+      await ref.read(recentCheckinsProvider.notifier).refresh();
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -29,11 +34,14 @@ class AdminHomeScreen extends ConsumerWidget {
         onRefresh: refresh,
         child: ListView(
           children: [
-            Card(
-              margin: const EdgeInsets.all(16),
-              child: ListTile(
-                leading: const Icon(Icons.insights_outlined),
-                title: Text(l10n.dashboardMetricsSoon),
+            const DashboardCards(),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                key: const Key('dashboard.reports'),
+                onPressed: () => context.go('/admin/more/reports'),
+                icon: const Icon(Icons.bar_chart),
+                label: Text(l10n.dashboardSeeReports),
               ),
             ),
             Padding(

@@ -54,6 +54,9 @@ abstract class Payment with _$Payment {
   const factory Payment({
     required String id,
     required String memberId,
+
+    /// Who paid (sent by `GET /admin/payments` since D9).
+    PersonRef? member,
     required PaymentKind kind,
     required Tier tier,
     required int months,

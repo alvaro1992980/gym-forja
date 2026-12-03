@@ -61,6 +61,7 @@ npm ci
 cp .env.example .env          # then edit: secrets, SEED_ADMIN_PHONE / SEED_ADMIN_PASSWORD
 npx prisma migrate dev        # apply migrations to the dev DB (also generates the Prisma client)
 npx prisma db seed            # gym settings, placeholder tier prices, first ADMIN (safe to re-run)
+npm run seed:demo             # optional, throwaway DBs only: 40 demo members, ~3 months of payments and check-ins
 npm run start:dev             # http://localhost:3000/api/v1 (reloads on file changes)
 ```
 

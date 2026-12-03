@@ -40,6 +40,7 @@ String? messageForCode(AppLocalizations l10n, String code) => switch (code) {
   'MEMBERSHIP_EXPIRED' => l10n.errorMembershipExpired,
   'START_DATE_OUT_OF_RANGE' => l10n.errorStartDateOutOfRange,
   'TIER_UNCHANGED' => l10n.errorTierUnchanged,
+  'DATE_RANGE_INVALID' => l10n.errorDateRangeInvalid,
   'PAYMENT_ALREADY_VOIDED' => l10n.errorPaymentAlreadyVoided,
   'PAYMENT_METHOD_REQUIRED' => l10n.errorPaymentMethodRequired,
   'DOWNGRADE_HAS_NO_CHARGE' => l10n.errorDowngradeHasNoCharge,

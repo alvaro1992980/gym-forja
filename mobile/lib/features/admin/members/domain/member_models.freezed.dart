@@ -592,7 +592,8 @@ as String?,
 /// @nodoc
 mixin _$Payment {
 
- String get id; String get memberId; PaymentKind get kind; Tier get tier; int get months; String? get periodStart; String? get periodEnd; String get amount; String get suggestedAmount; String get currency; PaymentMethod get method; String? get note; PersonRef get recordedBy; String get paidAt; String? get voidedAt; String? get voidReason;
+ String get id; String get memberId;/// Who paid (sent by `GET /admin/payments` since D9).
+ PersonRef? get member; PaymentKind get kind; Tier get tier; int get months; String? get periodStart; String? get periodEnd; String get amount; String get suggestedAmount; String get currency; PaymentMethod get method; String? get note; PersonRef get recordedBy; String get paidAt; String? get voidedAt; String? get voidReason;
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -606,20 +607,20 @@ $PaymentCopyWith<Payment> get copyWith => _$PaymentCopyWithImpl<Payment>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Payment;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.memberId, _this.memberId) || other.memberId == _this.memberId)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.months, _this.months) || other.months == _this.months)&&(identical(other.periodStart, _this.periodStart) || other.periodStart == _this.periodStart)&&(identical(other.periodEnd, _this.periodEnd) || other.periodEnd == _this.periodEnd)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.suggestedAmount, _this.suggestedAmount) || other.suggestedAmount == _this.suggestedAmount)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.recordedBy, _this.recordedBy) || other.recordedBy == _this.recordedBy)&&(identical(other.paidAt, _this.paidAt) || other.paidAt == _this.paidAt)&&(identical(other.voidedAt, _this.voidedAt) || other.voidedAt == _this.voidedAt)&&(identical(other.voidReason, _this.voidReason) || other.voidReason == _this.voidReason));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Payment&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.memberId, _this.memberId) || other.memberId == _this.memberId)&&(identical(other.member, _this.member) || other.member == _this.member)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.months, _this.months) || other.months == _this.months)&&(identical(other.periodStart, _this.periodStart) || other.periodStart == _this.periodStart)&&(identical(other.periodEnd, _this.periodEnd) || other.periodEnd == _this.periodEnd)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.suggestedAmount, _this.suggestedAmount) || other.suggestedAmount == _this.suggestedAmount)&&(identical(other.currency, _this.currency) || other.currency == _this.currency)&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.recordedBy, _this.recordedBy) || other.recordedBy == _this.recordedBy)&&(identical(other.paidAt, _this.paidAt) || other.paidAt == _this.paidAt)&&(identical(other.voidedAt, _this.voidedAt) || other.voidedAt == _this.voidedAt)&&(identical(other.voidReason, _this.voidReason) || other.voidReason == _this.voidReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Payment;
-  return Object.hash(runtimeType,_this.id,_this.memberId,_this.kind,_this.tier,_this.months,_this.periodStart,_this.periodEnd,_this.amount,_this.suggestedAmount,_this.currency,_this.method,_this.note,_this.recordedBy,_this.paidAt,_this.voidedAt,_this.voidReason);
+  return Object.hash(runtimeType,_this.id,_this.memberId,_this.member,_this.kind,_this.tier,_this.months,_this.periodStart,_this.periodEnd,_this.amount,_this.suggestedAmount,_this.currency,_this.method,_this.note,_this.recordedBy,_this.paidAt,_this.voidedAt,_this.voidReason);
 }
 
 @override
 String toString() {
   final _this = this as Payment;
-  return 'Payment(id: ${_this.id}, memberId: ${_this.memberId}, kind: ${_this.kind}, tier: ${_this.tier}, months: ${_this.months}, periodStart: ${_this.periodStart}, periodEnd: ${_this.periodEnd}, amount: ${_this.amount}, suggestedAmount: ${_this.suggestedAmount}, currency: ${_this.currency}, method: ${_this.method}, note: ${_this.note}, recordedBy: ${_this.recordedBy}, paidAt: ${_this.paidAt}, voidedAt: ${_this.voidedAt}, voidReason: ${_this.voidReason})';
+  return 'Payment(id: ${_this.id}, memberId: ${_this.memberId}, member: ${_this.member}, kind: ${_this.kind}, tier: ${_this.tier}, months: ${_this.months}, periodStart: ${_this.periodStart}, periodEnd: ${_this.periodEnd}, amount: ${_this.amount}, suggestedAmount: ${_this.suggestedAmount}, currency: ${_this.currency}, method: ${_this.method}, note: ${_this.note}, recordedBy: ${_this.recordedBy}, paidAt: ${_this.paidAt}, voidedAt: ${_this.voidedAt}, voidReason: ${_this.voidReason})';
 }
 
 
@@ -630,11 +631,11 @@ abstract mixin class $PaymentCopyWith<$Res>  {
   factory $PaymentCopyWith(Payment value, $Res Function(Payment) _then) = _$PaymentCopyWithImpl;
 @useResult
 $Res call({
- String id, String memberId, PaymentKind kind, Tier tier, int months, String? periodStart, String? periodEnd, String amount, String suggestedAmount, String currency, PaymentMethod method, String? note, PersonRef recordedBy, String paidAt, String? voidedAt, String? voidReason
+ String id, String memberId, PersonRef? member, PaymentKind kind, Tier tier, int months, String? periodStart, String? periodEnd, String amount, String suggestedAmount, String currency, PaymentMethod method, String? note, PersonRef recordedBy, String paidAt, String? voidedAt, String? voidReason
 });
 
 
-$PersonRefCopyWith<$Res> get recordedBy;
+$PersonRefCopyWith<$Res>? get member;$PersonRefCopyWith<$Res> get recordedBy;
 
 }
 /// @nodoc
@@ -647,11 +648,12 @@ class _$PaymentCopyWithImpl<$Res>
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? memberId = null,Object? kind = null,Object? tier = null,Object? months = null,Object? periodStart = freezed,Object? periodEnd = freezed,Object? amount = null,Object? suggestedAmount = null,Object? currency = null,Object? method = null,Object? note = freezed,Object? recordedBy = null,Object? paidAt = null,Object? voidedAt = freezed,Object? voidReason = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? memberId = null,Object? member = freezed,Object? kind = null,Object? tier = null,Object? months = null,Object? periodStart = freezed,Object? periodEnd = freezed,Object? amount = null,Object? suggestedAmount = null,Object? currency = null,Object? method = null,Object? note = freezed,Object? recordedBy = null,Object? paidAt = null,Object? voidedAt = freezed,Object? voidReason = freezed,}) {
   return _then(Payment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
-as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,member: freezed == member ? _self.member : member // ignore: cast_nullable_to_non_nullable
+as PersonRef?,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as PaymentKind,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as Tier,months: null == months ? _self.months : months // ignore: cast_nullable_to_non_nullable
 as int,periodStart: freezed == periodStart ? _self.periodStart : periodStart // ignore: cast_nullable_to_non_nullable
@@ -669,6 +671,18 @@ as String?,
   ));
 }
 /// Create a copy of Payment
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PersonRefCopyWith<$Res>? get member {
+    if (_self.member == null) {
+    return null;
+  }
+
+  return $PersonRefCopyWith<$Res>(_self.member!, (value) {
+    return _then(_self.copyWith(member: value));
+  });
+}/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -759,10 +773,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String memberId,  PaymentKind kind,  Tier tier,  int months,  String? periodStart,  String? periodEnd,  String amount,  String suggestedAmount,  String currency,  PaymentMethod method,  String? note,  PersonRef recordedBy,  String paidAt,  String? voidedAt,  String? voidReason)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String memberId,  PersonRef? member,  PaymentKind kind,  Tier tier,  int months,  String? periodStart,  String? periodEnd,  String amount,  String suggestedAmount,  String currency,  PaymentMethod method,  String? note,  PersonRef recordedBy,  String paidAt,  String? voidedAt,  String? voidReason)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Payment() when $default != null:
-return $default(_that.id,_that.memberId,_that.kind,_that.tier,_that.months,_that.periodStart,_that.periodEnd,_that.amount,_that.suggestedAmount,_that.currency,_that.method,_that.note,_that.recordedBy,_that.paidAt,_that.voidedAt,_that.voidReason);case _:
+return $default(_that.id,_that.memberId,_that.member,_that.kind,_that.tier,_that.months,_that.periodStart,_that.periodEnd,_that.amount,_that.suggestedAmount,_that.currency,_that.method,_that.note,_that.recordedBy,_that.paidAt,_that.voidedAt,_that.voidReason);case _:
   return orElse();
 
 }
@@ -780,10 +794,10 @@ return $default(_that.id,_that.memberId,_that.kind,_that.tier,_that.months,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String memberId,  PaymentKind kind,  Tier tier,  int months,  String? periodStart,  String? periodEnd,  String amount,  String suggestedAmount,  String currency,  PaymentMethod method,  String? note,  PersonRef recordedBy,  String paidAt,  String? voidedAt,  String? voidReason)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String memberId,  PersonRef? member,  PaymentKind kind,  Tier tier,  int months,  String? periodStart,  String? periodEnd,  String amount,  String suggestedAmount,  String currency,  PaymentMethod method,  String? note,  PersonRef recordedBy,  String paidAt,  String? voidedAt,  String? voidReason)  $default,) {final _that = this;
 switch (_that) {
 case _Payment():
-return $default(_that.id,_that.memberId,_that.kind,_that.tier,_that.months,_that.periodStart,_that.periodEnd,_that.amount,_that.suggestedAmount,_that.currency,_that.method,_that.note,_that.recordedBy,_that.paidAt,_that.voidedAt,_that.voidReason);case _:
+return $default(_that.id,_that.memberId,_that.member,_that.kind,_that.tier,_that.months,_that.periodStart,_that.periodEnd,_that.amount,_that.suggestedAmount,_that.currency,_that.method,_that.note,_that.recordedBy,_that.paidAt,_that.voidedAt,_that.voidReason);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -800,10 +814,10 @@ return $default(_that.id,_that.memberId,_that.kind,_that.tier,_that.months,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String memberId,  PaymentKind kind,  Tier tier,  int months,  String? periodStart,  String? periodEnd,  String amount,  String suggestedAmount,  String currency,  PaymentMethod method,  String? note,  PersonRef recordedBy,  String paidAt,  String? voidedAt,  String? voidReason)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String memberId,  PersonRef? member,  PaymentKind kind,  Tier tier,  int months,  String? periodStart,  String? periodEnd,  String amount,  String suggestedAmount,  String currency,  PaymentMethod method,  String? note,  PersonRef recordedBy,  String paidAt,  String? voidedAt,  String? voidReason)?  $default,) {final _that = this;
 switch (_that) {
 case _Payment() when $default != null:
-return $default(_that.id,_that.memberId,_that.kind,_that.tier,_that.months,_that.periodStart,_that.periodEnd,_that.amount,_that.suggestedAmount,_that.currency,_that.method,_that.note,_that.recordedBy,_that.paidAt,_that.voidedAt,_that.voidReason);case _:
+return $default(_that.id,_that.memberId,_that.member,_that.kind,_that.tier,_that.months,_that.periodStart,_that.periodEnd,_that.amount,_that.suggestedAmount,_that.currency,_that.method,_that.note,_that.recordedBy,_that.paidAt,_that.voidedAt,_that.voidReason);case _:
   return null;
 
 }
@@ -815,11 +829,13 @@ return $default(_that.id,_that.memberId,_that.kind,_that.tier,_that.months,_that
 @JsonSerializable()
 
 class _Payment extends Payment {
-  const _Payment({required this.id, required this.memberId, required this.kind, required this.tier, required this.months, this.periodStart, this.periodEnd, required this.amount, required this.suggestedAmount, required this.currency, required this.method, this.note, required this.recordedBy, required this.paidAt, this.voidedAt, this.voidReason}): super._();
+  const _Payment({required this.id, required this.memberId, this.member, required this.kind, required this.tier, required this.months, this.periodStart, this.periodEnd, required this.amount, required this.suggestedAmount, required this.currency, required this.method, this.note, required this.recordedBy, required this.paidAt, this.voidedAt, this.voidReason}): super._();
   factory _Payment.fromJson(Map<String, dynamic> json) => _$PaymentFromJson(json);
 
 @override final  String id;
 @override final  String memberId;
+/// Who paid (sent by `GET /admin/payments` since D9).
+@override final  PersonRef? member;
 @override final  PaymentKind kind;
 @override final  Tier tier;
 @override final  int months;
@@ -848,18 +864,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payment&&(identical(other.id, id) || other.id == id)&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.months, months) || other.months == months)&&(identical(other.periodStart, periodStart) || other.periodStart == periodStart)&&(identical(other.periodEnd, periodEnd) || other.periodEnd == periodEnd)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.suggestedAmount, suggestedAmount) || other.suggestedAmount == suggestedAmount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.method, method) || other.method == method)&&(identical(other.note, note) || other.note == note)&&(identical(other.recordedBy, recordedBy) || other.recordedBy == recordedBy)&&(identical(other.paidAt, paidAt) || other.paidAt == paidAt)&&(identical(other.voidedAt, voidedAt) || other.voidedAt == voidedAt)&&(identical(other.voidReason, voidReason) || other.voidReason == voidReason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Payment&&(identical(other.id, id) || other.id == id)&&(identical(other.memberId, memberId) || other.memberId == memberId)&&(identical(other.member, member) || other.member == member)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.months, months) || other.months == months)&&(identical(other.periodStart, periodStart) || other.periodStart == periodStart)&&(identical(other.periodEnd, periodEnd) || other.periodEnd == periodEnd)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.suggestedAmount, suggestedAmount) || other.suggestedAmount == suggestedAmount)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.method, method) || other.method == method)&&(identical(other.note, note) || other.note == note)&&(identical(other.recordedBy, recordedBy) || other.recordedBy == recordedBy)&&(identical(other.paidAt, paidAt) || other.paidAt == paidAt)&&(identical(other.voidedAt, voidedAt) || other.voidedAt == voidedAt)&&(identical(other.voidReason, voidReason) || other.voidReason == voidReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,memberId,kind,tier,months,periodStart,periodEnd,amount,suggestedAmount,currency,method,note,recordedBy,paidAt,voidedAt,voidReason);
+    return Object.hash(runtimeType,id,memberId,member,kind,tier,months,periodStart,periodEnd,amount,suggestedAmount,currency,method,note,recordedBy,paidAt,voidedAt,voidReason);
 }
 
 @override
 String toString() {
-    return 'Payment(id: $id, memberId: $memberId, kind: $kind, tier: $tier, months: $months, periodStart: $periodStart, periodEnd: $periodEnd, amount: $amount, suggestedAmount: $suggestedAmount, currency: $currency, method: $method, note: $note, recordedBy: $recordedBy, paidAt: $paidAt, voidedAt: $voidedAt, voidReason: $voidReason)';
+    return 'Payment(id: $id, memberId: $memberId, member: $member, kind: $kind, tier: $tier, months: $months, periodStart: $periodStart, periodEnd: $periodEnd, amount: $amount, suggestedAmount: $suggestedAmount, currency: $currency, method: $method, note: $note, recordedBy: $recordedBy, paidAt: $paidAt, voidedAt: $voidedAt, voidReason: $voidReason)';
 }
 
 
@@ -870,11 +886,11 @@ abstract mixin class _$PaymentCopyWith<$Res> implements $PaymentCopyWith<$Res> {
   factory _$PaymentCopyWith(_Payment value, $Res Function(_Payment) _then) = __$PaymentCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String memberId, PaymentKind kind, Tier tier, int months, String? periodStart, String? periodEnd, String amount, String suggestedAmount, String currency, PaymentMethod method, String? note, PersonRef recordedBy, String paidAt, String? voidedAt, String? voidReason
+ String id, String memberId, PersonRef? member, PaymentKind kind, Tier tier, int months, String? periodStart, String? periodEnd, String amount, String suggestedAmount, String currency, PaymentMethod method, String? note, PersonRef recordedBy, String paidAt, String? voidedAt, String? voidReason
 });
 
 
-@override $PersonRefCopyWith<$Res> get recordedBy;
+@override $PersonRefCopyWith<$Res>? get member;@override $PersonRefCopyWith<$Res> get recordedBy;
 
 }
 /// @nodoc
@@ -887,11 +903,12 @@ class __$PaymentCopyWithImpl<$Res>
 
 /// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? memberId = null,Object? kind = null,Object? tier = null,Object? months = null,Object? periodStart = freezed,Object? periodEnd = freezed,Object? amount = null,Object? suggestedAmount = null,Object? currency = null,Object? method = null,Object? note = freezed,Object? recordedBy = null,Object? paidAt = null,Object? voidedAt = freezed,Object? voidReason = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? memberId = null,Object? member = freezed,Object? kind = null,Object? tier = null,Object? months = null,Object? periodStart = freezed,Object? periodEnd = freezed,Object? amount = null,Object? suggestedAmount = null,Object? currency = null,Object? method = null,Object? note = freezed,Object? recordedBy = null,Object? paidAt = null,Object? voidedAt = freezed,Object? voidReason = freezed,}) {
   return _then(_Payment(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,memberId: null == memberId ? _self.memberId : memberId // ignore: cast_nullable_to_non_nullable
-as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
+as String,member: freezed == member ? _self.member : member // ignore: cast_nullable_to_non_nullable
+as PersonRef?,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as PaymentKind,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
 as Tier,months: null == months ? _self.months : months // ignore: cast_nullable_to_non_nullable
 as int,periodStart: freezed == periodStart ? _self.periodStart : periodStart // ignore: cast_nullable_to_non_nullable
@@ -910,6 +927,18 @@ as String?,
 }
 
 /// Create a copy of Payment
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PersonRefCopyWith<$Res>? get member {
+    if (_self.member == null) {
+    return null;
+  }
+
+  return $PersonRefCopyWith<$Res>(_self.member!, (value) {
+    return _then(_self.copyWith(member: value));
+  });
+}/// Create a copy of Payment
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

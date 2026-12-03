@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../features/admin/checkins/presentation/live_checkins_providers.dart';
 import '../../features/admin/members/presentation/members_providers.dart';
+import '../../features/admin/reports/presentation/reports_providers.dart';
 import '../../features/member/home/presentation/member_home_providers.dart';
 import '../../features/notifications/data/notifications_repository.dart';
 import '../../features/notifications/presentation/inbox_providers.dart';
@@ -156,7 +157,9 @@ class PushController extends _$PushController {
       case Role.member:
         ref.invalidate(memberHomeProvider);
       case Role.admin:
-        ref.invalidate(recentCheckinsProvider);
+        ref
+          ..invalidate(recentCheckinsProvider)
+          ..invalidate(dashboardStatsProvider);
       case Role.trainer || Role.kiosk:
     }
   }

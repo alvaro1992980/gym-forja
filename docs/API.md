@@ -44,7 +44,7 @@ Live OpenAPI documentation (Swagger) is served by the backend:
 | POST | `/admin/members/:id/tier-change/preview` | ADMIN | D3 | `{toTier}` → `{fromTier, toTier, isUpgrade, daysLeft, suggestedAmount, currency, warning}`. |
 | POST | `/admin/members/:id/tier-change` | ADMIN | D3 | `{toTier, amount?, method?, note?}` → `{membership, payment\|null}`. 409 `MEMBERSHIP_EXPIRED`; 400 `TIER_UNCHANGED`, `PAYMENT_METHOD_REQUIRED`, `DOWNGRADE_HAS_NO_CHARGE`. |
 | POST | `/admin/payments/:id/void` | ADMIN | D3 | `{reason}` → `{payment, membership}` (dates recalculated). 409 `PAYMENT_ALREADY_VOIDED`. |
-| GET | `/admin/payments` | ADMIN | D3 | `from, to, method, memberId, includeVoided`, paginated, plus `totals {count, amount, currency}` (non-voided). |
+| GET | `/admin/payments` | ADMIN | D3 | `from, to, method, memberId, includeVoided`, paginated, plus `totals {count, amount, currency}` (non-voided). Since D9 every payment also has `member {id, firstName, lastName}`. |
 | GET / PUT | `/admin/pricing` | ADMIN | D3 | `[{tier, monthlyPrice, currency}]`; PUT `{prices: [{tier, monthlyPrice}]}` (1–3 tiers). |
 | GET / PUT | `/admin/settings` | ADMIN | D3 | `{gymName, timezone (read-only), checkinCooldownMinutes, insideWindowMinutes, defaultCountryCode}`. |
 | GET | `/me/membership` | MEMBER | D3 | `{tier, startDate, endDate, daysLeft, status, nextTier, nextTierStartDate, trainer}`. |
@@ -62,6 +62,10 @@ Live OpenAPI documentation (Swagger) is served by the backend:
 | GET | `/me/notifications` | any | D8 | Inbox, newest first, paginated, plus `unreadCount`. Items `{id, type, title, body, data, readAt, createdAt}`; `data` has `screen` and/or `memberId`. |
 | POST | `/me/notifications/:id/read` · `/me/notifications/read-all` | any | D8 | 204; another user's id → 404. |
 | POST | `/admin/jobs/:name/run` | ADMIN | D8 | `daily-expiry` → `{date, sent: {EXPIRING_7, EXPIRING_3, EXPIRING_1, EXPIRED_MEMBER}, skipped, adminSummary}`; `nightly-sessions` → `{finished, deleted}` (no-op until D12). 404 in production. |
+| GET | `/admin/reports/dashboard` | ADMIN | D9 | `{checkinsToday, insideNow, activeMembers {BASIC, PLUS, PREMIUM, total}, expiringIn7Days, expiredLast30Days, revenueThisMonth, revenueLastMonth, currency}`. |
+| GET | `/admin/reports/revenue` | ADMIN | D9 | `groupBy=day\|month` (default month), `from`, `to` (default: 6 calendar months / 30 days up to today) → `{from, to, groupBy, currency, total {amount, count}, periods [{period, amount, count}], byTier [{tier, …}], byMethod [{method, …}]}`; non-voided payments, every period/tier/method listed (zeros included). 400 `DATE_RANGE_INVALID`. |
+| GET | `/admin/reports/attendance` | ADMIN | D9 | `from`, `to` (default last 30 days) → `{from, to, total, days [{date, count}], hours [{weekday 1–7, hour 0–23, count}]}` (168 cells, gym time zone). 400 `DATE_RANGE_INVALID`. |
+| GET | `/admin/reports/expiring` | ADMIN | D9 | `days=1..60` (default 7) → `{days, items [{id, firstName, lastName, phone, tier, endDate, daysLeft, lastCheckinAt}]}`, soonest first. |
 
 Money is sent as a JSON number (≤ 2 decimals) and returned as a string (`"150.00"`).
 

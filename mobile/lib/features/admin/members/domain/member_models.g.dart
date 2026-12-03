@@ -64,6 +64,9 @@ const _$MemberStatusEnumMap = {
 _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
   id: json['id'] as String,
   memberId: json['memberId'] as String,
+  member: json['member'] == null
+      ? null
+      : PersonRef.fromJson(json['member'] as Map<String, dynamic>),
   kind: $enumDecode(_$PaymentKindEnumMap, json['kind']),
   tier: $enumDecode(_$TierEnumMap, json['tier']),
   months: (json['months'] as num).toInt(),
@@ -83,6 +86,7 @@ _Payment _$PaymentFromJson(Map<String, dynamic> json) => _Payment(
 Map<String, dynamic> _$PaymentToJson(_Payment instance) => <String, dynamic>{
   'id': instance.id,
   'memberId': instance.memberId,
+  'member': instance.member?.toJson(),
   'kind': _$PaymentKindEnumMap[instance.kind]!,
   'tier': _$TierEnumMap[instance.tier]!,
   'months': instance.months,

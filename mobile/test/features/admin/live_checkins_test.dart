@@ -179,6 +179,10 @@ void main() {
     ).thenAnswer(
       (_) async => pageOf([checkin('c1', juan, '2026-11-19T13:00:00.000Z')]),
     );
+    // A tall phone: the list sits below the metric cards (D9).
+    tester.view.physicalSize = const Size(1080, 4800);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await h.open(tester, '/admin');
     expect(find.text(en.dashboardRecentCheckins), findsOneWidget);
     expect(find.text('Juan Pérez'), findsOneWidget);

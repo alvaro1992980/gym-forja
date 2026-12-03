@@ -97,6 +97,16 @@ export function addMonthsInclusive(start: LocalDate, months: number): LocalDate 
   return addDays(new Date(plusMonths.getTime()), -1);
 }
 
+/**
+ * First day of the month of `d`, moved by `monthsOffset` whole months
+ * (reports: "this month", "last month", the last 6 months).
+ */
+export function startOfMonth(d: LocalDate, monthsOffset = 0): LocalDate {
+  assertLocalDate(d);
+  if (!Number.isInteger(monthsOffset)) throw new RangeError('monthsOffset must be an integer');
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + monthsOffset, 1));
+}
+
 /** [R-03] Expired when today > endDate. */
 export function isExpired(endDate: LocalDate, today: LocalDate): boolean {
   return diffInDays(today, endDate) > 0;

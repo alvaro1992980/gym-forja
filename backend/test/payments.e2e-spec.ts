@@ -521,6 +521,8 @@ describe('Payments, renewals and tier changes (e2e)', () => {
         .expect(200);
       expect(all.body.total).toBe(3);
       expect(all.body.totals).toEqual({ count: 2, amount: '400.00', currency: 'BOB' });
+      // D9: the gym-wide list shows who paid.
+      expect(all.body.items[0].member).toEqual({ id: m.id, firstName: 'Juan', lastName: 'Pérez' });
 
       const nonVoided = await http()
         .get(`/api/v1/admin/payments?memberId=${m.id}&includeVoided=false`)

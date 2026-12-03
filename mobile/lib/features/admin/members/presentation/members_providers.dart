@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/models/enums.dart';
 import '../../checkins/data/checkins_repository.dart';
 import '../../checkins/domain/checkin_models.dart';
+import '../../reports/presentation/reports_providers.dart';
 import '../data/members_repository.dart';
 import '../domain/member_models.dart';
 
@@ -132,5 +133,10 @@ Future<TierChangePreview> tierChangePreview(
 void invalidateMember(WidgetRef ref, String memberId) {
   ref
     ..invalidate(memberDetailProvider(memberId))
-    ..invalidate(membersListProvider);
+    ..invalidate(membersListProvider)
+    // Payments, voids and tier changes move revenue and expiry figures (D9).
+    ..invalidate(dashboardStatsProvider)
+    ..invalidate(revenueReportProvider)
+    ..invalidate(expiringMembersProvider)
+    ..invalidate(paymentsListProvider);
 }

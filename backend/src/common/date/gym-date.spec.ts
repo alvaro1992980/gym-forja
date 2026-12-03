@@ -12,6 +12,7 @@ import {
   parseLocalDate,
   resolveStartDate,
   startOfLocalDayUtc,
+  startOfMonth,
   todayLocal,
   toLocalDate,
 } from './gym-date';
@@ -99,6 +100,24 @@ describe('gym-date', () => {
 
     it('rejects non-integer days', () => {
       expect(() => addDays(d('2026-01-01'), 1.5)).toThrow(RangeError);
+    });
+  });
+
+  describe('startOfMonth', () => {
+    it.each([
+      ['2026-11-19', 0, '2026-11-01'],
+      ['2026-11-01', 0, '2026-11-01'],
+      ['2026-11-30', -1, '2026-10-01'],
+      ['2026-01-15', -1, '2025-12-01'],
+      ['2026-11-19', -5, '2026-06-01'],
+      ['2026-12-31', 1, '2027-01-01'],
+      ['2028-02-29', 0, '2028-02-01'],
+    ])('%s moved by %i months → %s', (date, offset, expected) => {
+      expect(fmt(startOfMonth(d(date), offset))).toBe(expected);
+    });
+
+    it('rejects a fractional offset', () => {
+      expect(() => startOfMonth(d('2026-11-19'), 0.5)).toThrow(RangeError);
     });
   });
 

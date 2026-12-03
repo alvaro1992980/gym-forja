@@ -12,6 +12,8 @@ import '../../features/admin/members/presentation/renew_screen.dart';
 import '../../features/admin/members/presentation/tier_change_screen.dart';
 import '../../features/admin/presentation/admin_home_screen.dart';
 import '../../features/admin/presentation/admin_shell.dart';
+import '../../features/admin/reports/presentation/payments_screen.dart';
+import '../../features/admin/reports/presentation/reports_screen.dart';
 import '../../features/admin/settings/presentation/more_screen.dart';
 import '../../features/admin/settings/presentation/pricing_screen.dart';
 import '../../features/admin/settings/presentation/settings_screen.dart';
@@ -222,6 +224,14 @@ List<RouteBase> _adminRoutes() => [
                 path: 'staff',
                 builder: (_, _) => const StaffListScreen(),
                 routes: [_fullScreen('new', (_) => const NewStaffScreen())],
+              ),
+              GoRoute(
+                path: 'reports',
+                builder: (_, _) => const ReportsScreen(),
+              ),
+              GoRoute(
+                path: 'payments',
+                builder: (_, _) => const PaymentsScreen(),
               ),
               GoRoute(
                 path: 'settings',

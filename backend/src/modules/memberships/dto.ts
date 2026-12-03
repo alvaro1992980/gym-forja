@@ -344,6 +344,8 @@ export class MembershipDto {
 export class PaymentDto {
   @ApiProperty() id: string;
   @ApiProperty() memberId: string;
+  @ApiProperty({ type: PersonRefDto, description: 'The member who paid (D9 payments list)' })
+  member: PersonRefDto;
   @ApiProperty({ enum: PaymentKind }) kind: PaymentKind;
   @ApiProperty({ enum: Tier }) tier: Tier;
   @ApiProperty() months: number;

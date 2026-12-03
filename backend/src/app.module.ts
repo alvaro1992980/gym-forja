@@ -16,6 +16,7 @@ import { MembershipsModule } from './modules/memberships/memberships.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PricingModule } from './modules/pricing/pricing.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { SchedulerModule } from './modules/scheduler/scheduler.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
@@ -43,6 +44,7 @@ import { PrismaModule } from './prisma/prisma.module';
     CheckinsModule,
     RealtimeModule,
     SchedulerModule,
+    ReportsModule,
   ],
   // Global guards run in this order: rate limit → access token → forced password change → roles.
   providers: [

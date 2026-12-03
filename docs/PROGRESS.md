@@ -12,7 +12,7 @@
 | D7 Check-in mobile | ✅ | 2026-11-19 | Kiosk QR screen (rotation, offline, wakelock/immersive/portrait, hidden admin exit), member home (membership card, scan button, monthly attendance calendar), scanner with permission flow, every result variant, admin live check-ins (Adentro ahora / Hoy) and a live "last check-ins" dashboard list over Socket.IO. Verified end to end on the emulator against the real backend. |
 | D8 Notifications & scheduler | ✅ | 2026-12-01 | `notifications` module (templates, inbox, devices, FCM sender with invalid-token cleanup, `PUSH_ENABLED`), hooks on check-in/renewal/tier change, `scheduler` (daily 08:00 expiry job with idempotency, nightly 23:59 no-op, admin run endpoint), mobile push (permission, token, banners, tap routing) and inbox with unread badge, `docs/FIREBASE_SETUP.md`. Real-device push and tap routing verified on Galaxy A51 + A37 with the owner's Firebase project (QA report 2026-12-01). |
 | D8.1 Member activation codes | ✅ | 2026-12-02 | Owner's change request: members sign in with a 4-character single-use code (15 min) instead of a password, one session per member (a new activation signs the old phone out at once), persistent member sessions, no new code for renewals. Backend `POST /auth/activate`, `POST /admin/members/:id/activation-code`, `sid` in access tokens; app: "Soy socio" code login, activation code screen with countdown/share, member detail status + new code. [R-46]–[R-49]. |
-| D9 Dashboard & reports | ⬜ | | |
+| D9 Dashboard & reports | ✅ | 2026-12-03 | `reports` module (dashboard, revenue by day/month with tier and method splits, attendance by day + weekday×hour grid, expiring list), payment member ref, deterministic `seed:demo` (40 members, ~3 months), admin dashboard cards, Reportes screen with `fl_chart`, Pagos list with date range and totals. Every report is checked against independent SQL on the demo seed (e2e). |
 | D10 v1 hardening & Android release | ⬜ | | |
 | D11 Plans (PLUS) backend + builder | ⬜ | | |
 | D12 Member workouts & progress | ⬜ | | |
@@ -189,6 +189,16 @@ day (report, "Fixes applied"); #8 and #13 rechecked on the A51 and the A37 on 20
 - [x] App: login tabs ("Soy socio" code / "Personal"), session-replaced message, activation code screen (countdown, copy, WhatsApp, new code), member detail status + "Código de activación", member logout confirmation; widget tests; integration tests updated
 - [x] Real devices (2026-12-03): member created on the A37, activated on the A51, kiosk scan accepted; the same member activated on another phone → the A51 was signed out on its next request ("Tu cuenta se abrió en otro teléfono…") and lost its push device; see `docs/QA_REPORT_2026-12-03.md`
 
+## D9 — Admin dashboard and reports
+
+- [x] Backend `reports` module (ADMIN): `GET /admin/reports/dashboard`, `/revenue` (`groupBy=day|month`, zero-filled periods, by tier, by method), `/attendance` (per day + 7×24 weekday/hour cells), `/expiring` (`days` 1–60, with last check-in); `400 DATE_RANGE_INVALID` for reversed or too long ranges
+- [x] Payments carry `member {id, firstName, lastName}` (needed by the gym-wide list in the app)
+- [x] `prisma/seed-demo.ts` (`npm run seed:demo`): 40 deterministic demo members (`+5916800NNNN`), ~3 months of payments (early/late renewals, discounts, every method), check-ins with hour peaks, 2 inactive; skips if already seeded; refuses `NODE_ENV=production`
+- [x] Acceptance: `test/reports.e2e-spec.ts` seeds the demo at a fixed clock and compares every dashboard card and report total with an independent SQL query (24 tests, incl. a voided payment, validation and roles)
+- [x] App: dashboard metric cards (check-ins today, inside now, active by tier, expiring in 7 days, expired last 30 days, revenue this month vs last month) that open the matching list; Reportes (30 days / 3 / 6 / 12 months: revenue bar chart, check-ins line chart, busy-hours grid, expiring members with call/WhatsApp); Pagos (Más → Pagos: date range picker, total of non-voided payments, endless list, tap → member); refreshed live on check-ins and after payments
+- [x] Verification: backend lint, test (229), test:e2e (195), build; mobile analyze, test (153), format
+- [x] Real device (Galaxy A37, 2026-12-03): dashboard, Reportes and Pagos with the dev data. Fixed on the device: equal-height card pairs, right-aligned amounts in the report rows; the backend had been restarted on a stale build without the payment member name (rebuilt)
+
 ## Manual QA checklists
 
 ### D0
@@ -260,3 +270,9 @@ badge, and the admin's "Ingreso" opens the member detail.
 - [x] Two Android phones: check-in → push on the admin and member phones (A51 member, A37 admin, 2026-12-01)
 - [x] Tap from background and from a closed app opens the member detail / home (A37 and A51, 2026-12-01). Found: stale bell count and stale home data after a tap (QA report #8, #9)
 - [x] Daily job via `POST /admin/jobs/daily-expiry/run`: first run EXPIRING_7 + EXPIRED_MEMBER + one admin summary; second run nothing; renewal and void did not resend (2026-12-01)
+
+### D9
+- [x] Galaxy A37 (admin, dev DB): the cards match the data (2 check-ins today, 2 inside, 2 active BASIC, Bs 1.050 this month vs Bs 150 last month, +600 %); "Ver reportes" opens Reportes
+- [x] Reportes: 6-month revenue bars, check-ins line, busy hours (only hours with check-ins), "Nadie vence…" empty state
+- [x] Pagos: this month by default, total without voided payments, voided rows struck through, member name on every row
+- [ ] Optional: `npm run seed:demo` on a throwaway database and a look at the charts with 3 months of data (the e2e suite already checks the numbers)
