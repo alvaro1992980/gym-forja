@@ -71,6 +71,8 @@ npm run start:dev             # http://localhost:3000/api/v1 (reloads on file ch
 | `http://localhost:3000/api/docs` | Swagger UI (off in production unless `SWAGGER_ENABLED=true`) |
 | `http://localhost:3000/api/docs-json` | OpenAPI document |
 
+Hosting (Railway, Docker image, migrations on deploy): [docs/DEPLOY.md](docs/DEPLOY.md).
+
 Every variable is documented in [`backend/.env.example`](backend/.env.example). The API refuses
 to start if a required variable is missing or invalid, and prints which one.
 

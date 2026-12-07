@@ -13,7 +13,7 @@
 | D8 Notifications & scheduler | ✅ | 2026-12-01 | `notifications` module (templates, inbox, devices, FCM sender with invalid-token cleanup, `PUSH_ENABLED`), hooks on check-in/renewal/tier change, `scheduler` (daily 08:00 expiry job with idempotency, nightly 23:59 no-op, admin run endpoint), mobile push (permission, token, banners, tap routing) and inbox with unread badge, `docs/FIREBASE_SETUP.md`. Real-device push and tap routing verified on Galaxy A51 + A37 with the owner's Firebase project (QA report 2026-12-01). |
 | D8.1 Member activation codes | ✅ | 2026-12-02 | Owner's change request: members sign in with a 4-character single-use code (15 min) instead of a password, one session per member (a new activation signs the old phone out at once), persistent member sessions, no new code for renewals. Backend `POST /auth/activate`, `POST /admin/members/:id/activation-code`, `sid` in access tokens; app: "Soy socio" code login, activation code screen with countdown/share, member detail status + new code. [R-46]–[R-49]. |
 | D9 Dashboard & reports | ✅ | 2026-12-03 | `reports` module (dashboard, revenue by day/month with tier and method splits, attendance by day + weekday×hour grid, expiring list), payment member ref, deterministic `seed:demo` (40 members, ~3 months), admin dashboard cards, Reportes screen with `fl_chart`, Pagos list with date range and totals. Every report is checked against independent SQL on the demo seed (e2e). |
-| D10 v1 hardening & Android release | ⬜ | | |
+| D10 v1 hardening & Android release | 🟡 | | Started with the deployment: backend `Dockerfile`, Railway setup in `docs/DEPLOY.md`. |
 | D11 Plans (PLUS) backend + builder | ⬜ | | |
 | D12 Member workouts & progress | ⬜ | | |
 | D13 Premium | ⬜ | | |
@@ -198,6 +198,19 @@ day (report, "Fixes applied"); #8 and #13 rechecked on the A51 and the A37 on 20
 - [x] App: dashboard metric cards (check-ins today, inside now, active by tier, expiring in 7 days, expired last 30 days, revenue this month vs last month) that open the matching list; Reportes (30 days / 3 / 6 / 12 months: revenue bar chart, check-ins line chart, busy-hours grid, expiring members with call/WhatsApp); Pagos (Más → Pagos: date range picker, total of non-voided payments, endless list, tap → member); refreshed live on check-ins and after payments
 - [x] Verification: backend lint, test (229), test:e2e (195), build; mobile analyze, test (153), format
 - [x] Real device (Galaxy A37, 2026-12-03): dashboard, Reportes and Pagos with the dev data. Fixed on the device: equal-height card pairs, right-aligned amounts in the report rows; the backend had been restarted on a stale build without the payment member name (rebuilt)
+
+## D10 — v1 hardening and Android release build
+
+- [x] Backend `Dockerfile` (multi-stage, Node 22, non-root) + `.dockerignore`; `prisma` moved to production dependencies so the image can run `prisma migrate deploy`
+- [x] `docs/DEPLOY.md`: Railway (owner's choice) with a Railway Postgres, dashboard settings, variables, first admin, day-to-day deploys and rollback
+- [x] Image checked locally like a Railway deploy (2026-12-06): migrations in a separate container on an empty database (3/3), API on `PORT=8080` with `NODE_ENV=production` → health ok, Swagger 404, runs as `node`, first-admin seed from the PC, clean stop in 0.6 s
+- [ ] Staging on Railway reachable from a phone on mobile data
+- [ ] GitHub Actions CI (backend gates) + Railway "Wait for CI"; nightly `pg_dump` off Railway
+- [ ] Sentry (backend + mobile)
+- [ ] Screen review: loading/error/empty states, text scaling, dark mode; offline banner; no-connection check-in
+- [ ] Android icon, splash, app name, release signing, `appbundle` (needs the owner's branding, OPEN_QUESTIONS #6)
+- [ ] Security review checklist (section 10)
+- [ ] Acceptance: release build on staging, full BASIC flow on 2+ phones, 30-minute session without crashes
 
 ## Manual QA checklists
 
