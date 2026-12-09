@@ -203,6 +203,7 @@ day (report, "Fixes applied"); #8 and #13 rechecked on the A51 and the A37 on 20
 
 - [x] Backend `Dockerfile` (multi-stage, Node 22, non-root) + `.dockerignore`; `prisma` moved to production dependencies so the image can run `prisma migrate deploy`
 - [x] `docs/DEPLOY.md`: Railway (owner's choice) with a Railway Postgres, dashboard settings, variables, first admin, day-to-day deploys and rollback
+- [x] Railway project created and deployed (2026-12-09): `https://gym-forja-production.up.railway.app/api/v1/health` → ok; migrations applied by the pre-deploy command (14 tables). First admin: seed compiled into the image (`npm run seed:prod` over `railway ssh`), checked on a throwaway database (created, then left unchanged on a second run)
 - [x] Image checked locally like a Railway deploy (2026-12-06): migrations in a separate container on an empty database (3/3), API on `PORT=8080` with `NODE_ENV=production` → health ok, Swagger 404, runs as `node`, first-admin seed from the PC, clean stop in 0.6 s
 - [ ] Staging on Railway reachable from a phone on mobile data
 - [ ] GitHub Actions CI (backend gates) + Railway "Wait for CI"; nightly `pg_dump` off Railway

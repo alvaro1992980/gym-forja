@@ -7,8 +7,9 @@ builds and deploys automatically; database migrations run before the new version
 | Piece | Where |
 |---|---|
 | Image | [`backend/Dockerfile`](../backend/Dockerfile) (multi-stage, Node 22, runs as `node`) |
-| Start | `node dist/main` on `$PORT` (Railway sets it) |
+| Start | `node dist/main` on `$PORT` (set to `8080`) |
 | Migrations | Railway pre-deploy command `npx prisma migrate deploy` |
+| First admin | `npm run seed:prod` in a `railway ssh` shell (seed compiled into `dist-seed/`) |
 | Health check | `GET /api/v1/health` → `200 {"status":"ok","db":"ok"}` |
 | Settings | Railway dashboard (listed below). We do not use `railway.json`: Railway has deprecated config as code. |
 
@@ -33,7 +34,7 @@ builds and deploys automatically; database migrations run before the new version
    | Deploy → Restart Policy | On failure |
    | Deploy → Replicas | 1 (the scheduler, Socket.IO and the activation failure cap expect one instance) |
    | Deploy → Serverless / App sleeping | **Off** (the 08:00 reminder job and live check-ins need it running) |
-   | Networking → Public Networking | **Generate Domain** → `https://<name>.up.railway.app` |
+   | Networking → Public Networking | **Generate Domain**, target port `8080` → `https://<name>.up.railway.app` |
 
 5. **Variables** (API service → Variables). Generate each secret with
    `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`;
@@ -42,6 +43,7 @@ builds and deploys automatically; database migrations run before the new version
    | Variable | Value |
    |---|---|
    | `NODE_ENV` | `production` |
+   | `PORT` | `8080` (the domain's target port) |
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (reference to the Railway database) |
    | `JWT_ACCESS_SECRET` | new random value |
    | `QR_TOKEN_SECRET` | another new random value |
@@ -50,22 +52,34 @@ builds and deploys automatically; database migrations run before the new version
    | `FIREBASE_SERVICE_ACCOUNT_JSON` | base64 service account ([FIREBASE_SETUP.md](FIREBASE_SETUP.md)), only with push |
    | `LOG_LEVEL` | `info` |
 
-   Leave `PORT` unset (Railway provides it). The rest of
+   The rest of
    [`backend/.env.example`](../backend/.env.example) has working defaults; Swagger is off in
    production. The `SEED_*` variables are not needed on Railway.
 
 6. **Check**: the deploy logs show `API listening on …`, and
    `https://<name>.up.railway.app/api/v1/health` returns `{"status":"ok","db":"ok"}`.
 
-7. **First admin** (once, from your PC, in `backend/`). Copy `DATABASE_PUBLIC_URL` from the
-   Postgres service's Variables tab:
+7. **First admin** (once), from a shell inside the running API service. The database stays
+   private: do not add public access to Postgres (Railway then stops supporting the database),
+   and `railway connect Postgres --tunnel-only` failed for us ("port forwarding rides your
+   dev.new session", 2026-12-09). On your PC, in `backend/`:
 
    ```bash
-   DATABASE_URL="<DATABASE_PUBLIC_URL>" SEED_ADMIN_PHONE=+591XXXXXXXX \
-   SEED_ADMIN_PASSWORD=<temporary password> npx prisma db seed
+   npm install -g @railway/cli
+   railway login
+   railway link            # workspace, project, environment production
+   railway ssh --service <API service name>
    ```
 
-   It creates the gym settings, placeholder prices (set the real ones in the app: Más → Precios)
+   The first `railway ssh` asks to register your PC's public SSH key; answer yes. In the
+   container's shell (it already has the private `DATABASE_URL`):
+
+   ```bash
+   SEED_ADMIN_PHONE=+591XXXXXXXX SEED_ADMIN_PASSWORD='<temporary password>' npm run seed:prod
+   exit
+   ```
+
+   `seed:prod` runs the seed compiled into the image (`dist-seed/`). It creates the gym settings, placeholder prices (set the real ones in the app: Más → Precios)
    and the admin, who must change the password on first login. Running it again changes nothing.
    Never run `npm run seed:demo` against this database.
 

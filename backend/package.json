@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "nest build",
+    "build:seed": "tsc -p tsconfig.seed.json",
     "format": "prettier --write \"{src,test,prisma}/**/*.ts\"",
     "format:check": "prettier --check \"{src,test,prisma}/**/*.ts\"",
     "start": "nest start",
@@ -24,6 +25,7 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
+    "seed:prod": "node dist-seed/prisma/seed.js",
     "seed:demo": "tsx prisma/seed-demo.ts"
   },
   "prisma": {

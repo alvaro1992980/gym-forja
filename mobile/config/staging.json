@@ -1,4 +1,4 @@
 {
   "APP_ENV": "staging",
-  "API_BASE_URL": "https://staging-api.example.invalid"
+  "API_BASE_URL": "https://gym-forja-production.up.railway.app"
 }

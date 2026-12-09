@@ -5,6 +5,7 @@
 **/firebase-service-account*.json
 node_modules
 dist
+dist-seed
 coverage
 test
 *.log

@@ -12,6 +12,7 @@
 # ---------- Node / backend ----------
 node_modules/
 dist/
+dist-seed/
 coverage/
 *.tsbuildinfo
 npm-debug.log*
